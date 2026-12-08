@@ -11,4 +11,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Lets the test project call `internal` helpers (WrapScript, CleanStdErr). -->
+    <InternalsVisibleTo Include="NetSwitch.Shell.Tests" />
+  </ItemGroup>
+
 </Project>

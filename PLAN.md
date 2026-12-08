@@ -82,6 +82,8 @@ NetSwitch/
 │     └─ Controllers/  (MainController, TemplateEditorController, PingController)
 └─ tests/
    ├─ NetSwitch.Common.Tests/          # IpHelper, FileLogger, AppPaths
+   ├─ NetSwitch.Shell.Tests/           # escape + powershell.exe asli (baca saja)
+   ├─ NetSwitch.Adapters.Tests/        # FakePowerShellRunner + AdapterSelector
    ├─ NetSwitch.Validation.Tests/
    ├─ NetSwitch.Templates.Tests/
    ├─ NetSwitch.Ping.Tests/
@@ -181,7 +183,7 @@ Versi lengkap (dengan `CancellationToken ct = default` di semua method async) ad
 - Full unit test.
 
 ### M-PS — NetSwitch.Shell
-- `PowerShellRunner.RunAsync(script, args, timeout)` → stdout, stderr, exit code, durasi.
+- `PowerShellRunner.RunAsync(script, timeout, ct)` → stdout, stderr, exit code, durasi. Dikirim via `-EncodedCommand`; interface `IPowerShellRunner` ada di modul Shell.
 - Nilai dari user **selalu di-escape** (single-quote PowerShell: `'` → `''`) atau dikirim lewat parameter — tidak pernah concat mentah.
 - Mode baca JSON (`| ConvertTo-Json -Depth 4`).
 - Log setiap perintah yang dijalankan (tag `PS`) + durasi → saat error, perintah persisnya bisa dicopy dan dijalankan manual di PowerShell untuk troubleshoot.

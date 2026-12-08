@@ -37,12 +37,14 @@ public static class ErrorCodes
         public const string StartFailed = "PS-001";
         public const string Timeout = "PS-002";
         public const string CmdletError = "PS-003";
+        public const string Cancelled = "PS-004";
     }
 
     /// <summary>Adapters (NetSwitch.Adapters)</summary>
     public static class Adp
     {
         public const string NotFound = "ADP-001";
+        public const string OutputUnreadable = "ADP-002";
     }
 
     /// <summary>IP configuration (NetSwitch.IpConfig)</summary>

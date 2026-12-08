@@ -6,26 +6,88 @@ namespace NetSwitch.App.Forms;
 /// </summary>
 public partial class MainForm
 {
-    private readonly Label _titleLabel = new();
-    private readonly Label _adminStatusLabel = new();
-    private readonly Label _dataDirectoryLabel = new();
+    // Adapter bar
+    private readonly ComboBox _adapterComboBox = new();
+    private readonly Button _refreshButton = new();
+    private readonly CheckBox _showAllCheckBox = new();
+    private readonly Label _statusLabel = new();
+
+    // Current configuration
+    private readonly Label _configLabel = new();
+    private readonly Label _detailsLabel = new();
+
+    // Log panel
+    private readonly TextBox _logTextBox = new();
+
+    // Status strip (bottom)
+    private readonly StatusStrip _statusStrip = new();
+    private readonly ToolStripStatusLabel _adminStatusLabel = new();
+    private readonly ToolStripStatusLabel _dataDirectoryLabel = new();
 
     private void BuildLayout()
     {
-        Text = "NetSwitch";
+        SuspendLayout();
+
+        // Sizes below are written for 96 DPI (100 %); Windows scales them on 125 %/150 % screens.
+        AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
+        Text = "NetSwitch";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(640, 400);
-        ClientSize = new Size(900, 600);
+        MinimumSize = new Size(760, 480);
+        ClientSize = new Size(980, 620);
 
-        _titleLabel.AutoSize = true;
-        _titleLabel.Font = new Font(Font.FontFamily, 14f, FontStyle.Bold);
+        // ---------- adapter bar ----------
+        var adapterCaption = new Label { Text = "Adapter:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 6, 0) };
 
-        _titleLabel.Text = "NetSwitch — M1";
-        _adminStatusLabel.AutoSize = true;
-        _dataDirectoryLabel.AutoSize = true;
+        _adapterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        _adapterComboBox.Width = 420;
+        _adapterComboBox.Anchor = AnchorStyles.Left;
 
-        // One column, rows stacked top to bottom; the last row takes the remaining space.
+        _refreshButton.Text = "⟳ Refresh";
+        _refreshButton.AutoSize = true;
+        _refreshButton.Anchor = AnchorStyles.Left;
+
+        _showAllCheckBox.Text = "Tampilkan semua (Wi-Fi/virtual)";
+        _showAllCheckBox.AutoSize = true;
+        _showAllCheckBox.Anchor = AnchorStyles.Left;
+        _showAllCheckBox.Margin = new Padding(12, 3, 3, 3);
+
+        _statusLabel.AutoSize = true;
+        _statusLabel.Anchor = AnchorStyles.Left;
+        _statusLabel.Margin = new Padding(12, 0, 0, 0);
+        _statusLabel.Font = new Font(Font, FontStyle.Bold);
+
+        var adapterBar = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            Dock = DockStyle.Fill,
+            WrapContents = false,
+            Margin = new Padding(0, 0, 0, 6),
+        };
+        adapterBar.Controls.AddRange([adapterCaption, _adapterComboBox, _refreshButton, _showAllCheckBox, _statusLabel]);
+
+        // ---------- current configuration ----------
+        _configLabel.AutoSize = true;
+        _configLabel.Font = new Font(Font.FontFamily, 10.5f, FontStyle.Regular);
+        _configLabel.Margin = new Padding(3, 3, 3, 0);
+
+        _detailsLabel.AutoSize = true;
+        _detailsLabel.ForeColor = SystemColors.GrayText;
+        _detailsLabel.Margin = new Padding(3, 2, 3, 8);
+
+        // ---------- log panel ----------
+        _logTextBox.Multiline = true;
+        _logTextBox.ReadOnly = true;
+        _logTextBox.ScrollBars = ScrollBars.Both;
+        _logTextBox.WordWrap = false;
+        _logTextBox.Dock = DockStyle.Fill;
+        _logTextBox.Font = new Font("Consolas", 9f);
+        _logTextBox.BackColor = SystemColors.Window;
+
+        var logGroup = new GroupBox { Text = "Log", Dock = DockStyle.Fill, Padding = new Padding(6) };
+        logGroup.Controls.Add(_logTextBox);
+
+        // ---------- root: rows stacked top to bottom; the log takes the remaining space ----------
         var root = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -39,10 +101,20 @@ public partial class MainForm
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
-        root.Controls.Add(_titleLabel, column: 0, row: 0);
-        root.Controls.Add(_adminStatusLabel, column: 0, row: 1);
-        root.Controls.Add(_dataDirectoryLabel, column: 0, row: 2);
+        root.Controls.Add(adapterBar, column: 0, row: 0);
+        root.Controls.Add(_configLabel, column: 0, row: 1);
+        root.Controls.Add(_detailsLabel, column: 0, row: 2);
+        root.Controls.Add(logGroup, column: 0, row: 3);
 
+        // ---------- status strip ----------
+        _dataDirectoryLabel.Spring = true; // takes the remaining width
+        _dataDirectoryLabel.TextAlign = ContentAlignment.MiddleRight;
+        _statusStrip.Items.AddRange([_adminStatusLabel, _dataDirectoryLabel]);
+
+        // Order matters for docking: the Fill control is added first, the bottom strip last.
         Controls.Add(root);
+        Controls.Add(_statusStrip);
+
+        ResumeLayout(performLayout: true);
     }
 }

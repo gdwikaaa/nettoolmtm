@@ -14,6 +14,7 @@
 |---|---|
 | `AppPaths` | `DataDirectory` = `data\` di sebelah .exe jika bisa ditulis, selain itu `%APPDATA%\NetSwitch\`. Turunannya: `LogsDirectory`, `SnapshotsDirectory`, `TemplatesFile`, `SettingsFile`. |
 | `Logging/FileLogger` | Implementasi `IAppLogger`. Satu file per hari `logs\yyyy-MM-dd.log`, thread-safe, tidak pernah melempar exception. Event `LineWritten` untuk panel log di UI. `DeleteOldLogs(30)`. |
+| `Settings/SettingsStore` | `settings.json` per mesin (`LastAdapterAlias`, `ShowAllAdapters`). File hilang/rusak → default + log WARN. Simpan atomic (`.tmp` → replace). |
 | `Net/IpHelper` | `TryParseIPv4` (ketat), `PrefixToMask`, `TryMaskToPrefix`, `IsSameSubnet`, `IsNetworkOrBroadcast`, `IsUsableHost`, `IsValidHost` |
 
 Format log:

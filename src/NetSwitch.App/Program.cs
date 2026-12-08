@@ -1,9 +1,14 @@
 using System.Security.Principal;
+using NetSwitch.Adapters;
+using NetSwitch.App.Controllers;
 using NetSwitch.App.Forms;
 using NetSwitch.Common;
 using NetSwitch.Common.Logging;
+using NetSwitch.Common.Settings;
 using NetSwitch.Core.Errors;
+using NetSwitch.Core.Interfaces;
 using NetSwitch.Core.Logging;
+using NetSwitch.Shell;
 
 namespace NetSwitch.App;
 
@@ -36,7 +41,13 @@ internal static class Program
 
         RegisterCrashLogging(logger);
 
-        Application.Run(new MainForm(isAdministrator, paths.DataDirectory));
+        // ---------- composition: connect implementations to interfaces ----------
+        var powerShell = new PowerShellRunner(logger);
+        IAdapterService adapterService = new AdapterService(powerShell, logger);
+        var settingsStore = new SettingsStore(paths.SettingsFile, logger);
+        var mainController = new MainController(adapterService, settingsStore, logger);
+
+        Application.Run(new MainForm(mainController, logger, isAdministrator, paths.DataDirectory));
 
         logger.Info(LogTags.Ui, "NetSwitch closed.");
     }

@@ -1,18 +1,156 @@
+using NetSwitch.App.Controllers;
+using NetSwitch.Common.Logging;
+using NetSwitch.Core.Models;
+
 namespace NetSwitch.App.Forms;
 
 /// <summary>
-/// Main window. Kept thin: event handlers only call a controller (added in later milestones).
+/// Main window. Kept thin: event handlers call the controller and only update controls.
 /// Controls and layout live in MainForm.Layout.cs.
 /// </summary>
 public partial class MainForm : Form
 {
-    public MainForm(bool isAdministrator, string dataDirectory)
+    private const int MaxLogChars = 200_000;
+
+    private readonly MainController _controller;
+    private readonly FileLogger _logger;
+    private bool _isFillingAdapters; // true while the combo is being refilled → ignore selection events
+
+    public MainForm(MainController controller, FileLogger logger, bool isAdministrator, string dataDirectory)
     {
+        _controller = controller;
+        _logger = logger;
+
         BuildLayout();
 
-        _adminStatusLabel.Text = isAdministrator
-            ? "Administrator: Ya ✓"
-            : "Administrator: Tidak ✗ — jalankan ulang sebagai Administrator";
-        _dataDirectoryLabel.Text = $"Folder data: {dataDirectory}";
+        _adminStatusLabel.Text = isAdministrator ? "Administrator ✓" : "Bukan Administrator ✗ — jalankan ulang sebagai Administrator";
+        _dataDirectoryLabel.Text = $"Data: {dataDirectory}";
+        _showAllCheckBox.Checked = controller.ShowAllAdapters;
+
+        // Wire events: "+=" subscribes a method to an event.
+        _logger.LineWritten += AppendLogLine;
+        Shown += async (_, _) => await ReloadAdaptersAsync();
+        FormClosed += (_, _) => _logger.LineWritten -= AppendLogLine;
+        _refreshButton.Click += async (_, _) => await ReloadAdaptersAsync();
+        _showAllCheckBox.CheckedChanged += async (_, _) => await ReloadAdaptersAsync();
+        _adapterComboBox.SelectedIndexChanged += (_, _) => OnAdapterSelectionChanged();
+    }
+
+    private async Task ReloadAdaptersAsync()
+    {
+        SetBusy(true);
+        try
+        {
+            // `await`: the UI thread is free while PowerShell runs → window does not freeze.
+            AdapterListState state = await _controller.LoadAdaptersAsync(_showAllCheckBox.Checked);
+            FillAdapterList(state);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    private void FillAdapterList(AdapterListState state)
+    {
+        _isFillingAdapters = true;
+        _adapterComboBox.BeginUpdate();
+        _adapterComboBox.Items.Clear();
+        foreach (AdapterInfo adapter in state.Adapters)
+        {
+            _adapterComboBox.Items.Add(new AdapterListItem(adapter));
+        }
+        _adapterComboBox.EndUpdate();
+
+        int selectedIndex = state.Selected is null ? -1 : state.Adapters.ToList().IndexOf(state.Selected);
+        _adapterComboBox.SelectedIndex = selectedIndex;
+        _isFillingAdapters = false;
+
+        if (state.ErrorMessage is not null)
+        {
+            ShowError(state.ErrorMessage);
+        }
+        else if (state.Selected is not null)
+        {
+            ShowAdapter(state.Selected);
+        }
+    }
+
+    private void OnAdapterSelectionChanged()
+    {
+        if (_isFillingAdapters || _adapterComboBox.SelectedItem is not AdapterListItem item)
+        {
+            return;
+        }
+
+        _controller.OnAdapterSelected(item.Adapter);
+        ShowAdapter(item.Adapter);
+    }
+
+    private void ShowAdapter(AdapterInfo adapter)
+    {
+        _statusLabel.Text = MainController.FormatStatus(adapter.Status);
+        _statusLabel.ForeColor = adapter.Status == AdapterStatus.Up ? Color.ForestGreen : Color.Firebrick;
+        _configLabel.Text = "Saat ini:  " + MainController.FormatConfig(adapter);
+        _detailsLabel.Text = MainController.FormatDetails(adapter);
+    }
+
+    private void ShowError(string message)
+    {
+        _statusLabel.Text = "● Error";
+        _statusLabel.ForeColor = Color.Firebrick;
+        _configLabel.Text = message;
+        _detailsLabel.Text = "Lihat panel log di bawah untuk detail.";
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _adapterComboBox.Enabled = !busy;
+        _refreshButton.Enabled = !busy;
+        _showAllCheckBox.Enabled = !busy;
+        UseWaitCursor = busy;
+        if (busy)
+        {
+            _statusLabel.Text = "Memuat adapter…";
+            _statusLabel.ForeColor = SystemColors.GrayText;
+        }
+    }
+
+    /// <summary>
+    /// Called for every log line. May come from a background thread, and WinForms controls
+    /// may only be touched on the UI thread → BeginInvoke hands the work over to the UI thread.
+    /// </summary>
+    private void AppendLogLine(string line)
+    {
+        if (IsDisposed || !IsHandleCreated)
+        {
+            return;
+        }
+
+        if (InvokeRequired)
+        {
+            try
+            {
+                BeginInvoke(new Action(() => AppendLogLine(line)));
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
+            {
+                // Window is closing — ignore.
+            }
+            return;
+        }
+
+        if (_logTextBox.TextLength > MaxLogChars)
+        {
+            _logTextBox.Clear();
+        }
+        // TextBox only breaks lines on "\r\n"; multi-line PowerShell scripts in the log use "\n".
+        _logTextBox.AppendText(line.ReplaceLineEndings(Environment.NewLine) + Environment.NewLine);
+    }
+
+    /// <summary>Combo box item: holds the adapter, shows a friendly text.</summary>
+    private sealed record AdapterListItem(AdapterInfo Adapter)
+    {
+        public override string ToString() => MainController.FormatListItem(Adapter);
     }
 }
