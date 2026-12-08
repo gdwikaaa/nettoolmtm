@@ -79,6 +79,7 @@ public static class ErrorCodes
     public static class Ping
     {
         public const string InvalidHost = "PING-001";
+        public const string HostNotFound = "PING-002";
     }
 
     /// <summary>Apply flow (NetSwitch.Orchestration)</summary>

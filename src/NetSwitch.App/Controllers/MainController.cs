@@ -67,6 +67,9 @@ public sealed class MainController
         SaveSettings(_settings with { LastAdapterAlias = adapter.Alias });
     }
 
+    /// <summary>The Ping window starts with the gateway of the selected adapter (most common check).</summary>
+    public static string? DefaultPingHost(AdapterInfo? adapter) => adapter?.Gateway;
+
     // ---------- display text ----------
 
     public static string FormatListItem(AdapterInfo adapter)

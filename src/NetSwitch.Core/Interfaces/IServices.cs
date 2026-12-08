@@ -46,11 +46,19 @@ public interface ISnapshotService
     Task<Result<AdapterInfo>> LoadLatestAsync(string alias, CancellationToken ct = default);
 }
 
-/// <summary>Ping once or continuously. (NetSwitch.Ping)</summary>
+/// <summary>
+/// Ping once, continuously, or several hosts in parallel. (NetSwitch.Ping)
+/// Never throws: problems come back as PingResult with Status = Error and an ErrorMessage.
+/// </summary>
 public interface IPingService
 {
     Task<PingResult> PingOnceAsync(string host, int timeoutMs = 1000, CancellationToken ct = default);
-    IAsyncEnumerable<PingResult> PingContinuousAsync(string host, int intervalMs, CancellationToken ct);
+
+    /// <summary>One result per interval until ct is cancelled (like "ping -t"). Use with `await foreach`.</summary>
+    IAsyncEnumerable<PingResult> PingContinuousAsync(string host, int intervalMs = 1000, int timeoutMs = 1000, CancellationToken ct = default);
+
+    /// <summary>Pings all hosts at the same time (e.g. gateway + device after apply).</summary>
+    Task<IReadOnlyList<PingResult>> PingManyAsync(IEnumerable<string> hosts, int timeoutMs = 1000, CancellationToken ct = default);
 }
 
 /// <summary>Checks a template before it is saved or applied. (NetSwitch.Validation)</summary>

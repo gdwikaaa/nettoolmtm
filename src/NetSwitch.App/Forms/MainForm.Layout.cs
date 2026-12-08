@@ -10,6 +10,7 @@ public partial class MainForm
     private readonly ComboBox _adapterComboBox = new();
     private readonly Button _refreshButton = new();
     private readonly CheckBox _showAllCheckBox = new();
+    private readonly Button _pingButton = new();
     private readonly Label _statusLabel = new();
 
     // Current configuration
@@ -52,6 +53,10 @@ public partial class MainForm
         _showAllCheckBox.Anchor = AnchorStyles.Left;
         _showAllCheckBox.Margin = new Padding(12, 3, 3, 3);
 
+        _pingButton.Text = "Ping…";
+        _pingButton.AutoSize = true;
+        _pingButton.Anchor = AnchorStyles.Left;
+
         _statusLabel.AutoSize = true;
         _statusLabel.Anchor = AnchorStyles.Left;
         _statusLabel.Margin = new Padding(12, 0, 0, 0);
@@ -64,7 +69,7 @@ public partial class MainForm
             WrapContents = false,
             Margin = new Padding(0, 0, 0, 6),
         };
-        adapterBar.Controls.AddRange([adapterCaption, _adapterComboBox, _refreshButton, _showAllCheckBox, _statusLabel]);
+        adapterBar.Controls.AddRange([adapterCaption, _adapterComboBox, _refreshButton, _showAllCheckBox, _pingButton, _statusLabel]);
 
         // ---------- current configuration ----------
         _configLabel.AutoSize = true;

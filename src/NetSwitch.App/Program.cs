@@ -8,6 +8,7 @@ using NetSwitch.Common.Settings;
 using NetSwitch.Core.Errors;
 using NetSwitch.Core.Interfaces;
 using NetSwitch.Core.Logging;
+using NetSwitch.Ping;
 using NetSwitch.Shell;
 
 namespace NetSwitch.App;
@@ -46,8 +47,12 @@ internal static class Program
         IAdapterService adapterService = new AdapterService(powerShell, logger);
         var settingsStore = new SettingsStore(paths.SettingsFile, logger);
         var mainController = new MainController(adapterService, settingsStore, logger);
+        IPingService pingService = new PingService(logger);
 
-        Application.Run(new MainForm(mainController, logger, isAdministrator, paths.DataDirectory));
+        // Local function: every Ping window gets its own controller, so several hosts can be pinged at once.
+        void OpenPingWindow(string? host) => new PingForm(new PingController(pingService, logger), host).Show();
+
+        Application.Run(new MainForm(mainController, logger, isAdministrator, paths.DataDirectory, OpenPingWindow));
 
         logger.Info(LogTags.Ui, "NetSwitch closed.");
     }

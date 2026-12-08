@@ -43,7 +43,7 @@ Butuh Administrator. Perubahan jaringan hanya bisa diuji di Windows asli; di lua
 - [x] M0 Scaffold
 - [x] M1 Core + Common + Validation
 - [x] M2 Shell + Adapters
-- [ ] M3 Ping
+- [x] M3 Ping
 - [ ] M4 IpConfig
 - [ ] M5 VLAN
 - [ ] M6 Templates

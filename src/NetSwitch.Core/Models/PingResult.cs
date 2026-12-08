@@ -15,6 +15,9 @@ public sealed record PingResult
     public PingStatus Status { get; init; }
     public long? RoundtripMs { get; init; }
     public int? Ttl { get; init; }
+
+    /// <summary>Who answered. Can differ from Host, e.g. a router reporting "unreachable".</summary>
+    public string? ReplyAddress { get; init; }
     public DateTime Timestamp { get; init; }
     public string? ErrorMessage { get; init; }
 }

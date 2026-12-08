@@ -16,7 +16,9 @@
 | `Forms/XxxForm.cs` | Konstruktor + event handler tipis (panggil Controller) |
 | `Forms/XxxForm.Layout.cs` | Membuat & menata kontrol (`TableLayoutPanel`), tanpa logika |
 | `Controllers/MainController.cs` | Muat adapter, auto-pilih, simpan pilihan ke settings, format teks tampilan |
-| `Forms/MainForm.cs` | Dropdown adapter + Refresh + "Tampilkan semua", status, konfigurasi saat ini, panel log live |
+| `Forms/MainForm.cs` | Dropdown adapter + Refresh + "Tampilkan semua" + Ping…, status, konfigurasi saat ini, panel log live |
+| `Controllers/PingController.cs` | Start/Stop ping, statistik, teks status. Satu controller per jendela Ping |
+| `Forms/PingForm.cs` | Host, jumlah / terus-menerus, timeout, tabel hasil (maks 1000 baris), statistik |
 
 ## Error code
 | Kode | Arti |

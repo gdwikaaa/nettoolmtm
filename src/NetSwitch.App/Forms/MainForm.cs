@@ -14,12 +14,15 @@ public partial class MainForm : Form
 
     private readonly MainController _controller;
     private readonly FileLogger _logger;
+    private readonly Action<string?> _openPingWindow;
     private bool _isFillingAdapters; // true while the combo is being refilled → ignore selection events
 
-    public MainForm(MainController controller, FileLogger logger, bool isAdministrator, string dataDirectory)
+    /// <param name="openPingWindow">Opens a Ping window for a host (given by Program.cs, which owns the services).</param>
+    public MainForm(MainController controller, FileLogger logger, bool isAdministrator, string dataDirectory, Action<string?> openPingWindow)
     {
         _controller = controller;
         _logger = logger;
+        _openPingWindow = openPingWindow;
 
         BuildLayout();
 
@@ -34,7 +37,10 @@ public partial class MainForm : Form
         _refreshButton.Click += async (_, _) => await ReloadAdaptersAsync();
         _showAllCheckBox.CheckedChanged += async (_, _) => await ReloadAdaptersAsync();
         _adapterComboBox.SelectedIndexChanged += (_, _) => OnAdapterSelectionChanged();
+        _pingButton.Click += (_, _) => _openPingWindow(MainController.DefaultPingHost(SelectedAdapter));
     }
+
+    private AdapterInfo? SelectedAdapter => (_adapterComboBox.SelectedItem as AdapterListItem)?.Adapter;
 
     private async Task ReloadAdaptersAsync()
     {
