@@ -1,0 +1,71 @@
+using NetSwitch.Core.Models;
+
+namespace NetSwitch.Core.Interfaces;
+
+// Contracts between modules. Modules only know these interfaces, never each other's classes.
+// Implementations are wired together in NetSwitch.App/Program.cs only.
+
+/// <summary>Reads network adapters and their current configuration. (NetSwitch.Adapters)</summary>
+public interface IAdapterService
+{
+    Task<Result<IReadOnlyList<AdapterInfo>>> GetAdaptersAsync(bool physicalOnly = true, CancellationToken ct = default);
+}
+
+/// <summary>Sets static IP / DHCP and DNS. (NetSwitch.IpConfig)</summary>
+public interface IIpConfigService
+{
+    Task<Result<bool>> SetStaticAsync(string alias, string ip, int prefixLength, string? gateway, CancellationToken ct = default);
+    Task<Result<bool>> SetDhcpAsync(string alias, CancellationToken ct = default);
+
+    /// <summary>Both null = reset DNS to automatic.</summary>
+    Task<Result<bool>> SetDnsAsync(string alias, string? dns1, string? dns2, CancellationToken ct = default);
+}
+
+/// <summary>Detects and changes the VLAN ID of an adapter. (NetSwitch.Vlan)</summary>
+public interface IVlanService
+{
+    /// <summary>Probes the driver: is VLAN supported, which registry keyword, current value.</summary>
+    Task<Result<VlanCapability>> GetCapabilityAsync(string alias, CancellationToken ct = default);
+
+    /// <summary>Sets the VLAN ID and waits until the adapter is Up again.</summary>
+    Task<Result<bool>> SetVlanAsync(string alias, int vlanId, CancellationToken ct = default);
+}
+
+/// <summary>Loads and saves templates.json. (NetSwitch.Templates)</summary>
+public interface ITemplateRepository
+{
+    Task<Result<IReadOnlyList<NetworkTemplate>>> LoadAsync(CancellationToken ct = default);
+    Task<Result<bool>> SaveAsync(IEnumerable<NetworkTemplate> templates, CancellationToken ct = default);
+}
+
+/// <summary>Saves the adapter config before apply, for rollback. (NetSwitch.Snapshot)</summary>
+public interface ISnapshotService
+{
+    /// <summary>Returns the path of the saved snapshot file.</summary>
+    Task<Result<string>> SaveAsync(AdapterInfo current, CancellationToken ct = default);
+    Task<Result<AdapterInfo>> LoadLatestAsync(string alias, CancellationToken ct = default);
+}
+
+/// <summary>Ping once or continuously. (NetSwitch.Ping)</summary>
+public interface IPingService
+{
+    Task<PingResult> PingOnceAsync(string host, int timeoutMs = 1000, CancellationToken ct = default);
+    IAsyncEnumerable<PingResult> PingContinuousAsync(string host, int intervalMs, CancellationToken ct);
+}
+
+/// <summary>Checks a template before it is saved or applied. (NetSwitch.Validation)</summary>
+public interface ITemplateValidator
+{
+    /// <summary>
+    /// Returns all problems at once (empty list = valid).
+    /// otherTemplates is used for the unique-name check.
+    /// </summary>
+    IReadOnlyList<ValidationError> Validate(NetworkTemplate template, IEnumerable<NetworkTemplate>? otherTemplates = null);
+}
+
+/// <summary>Each module provides one; run from the Diagnostics menu.</summary>
+public interface IHealthCheck
+{
+    string ModuleName { get; }
+    Task<HealthResult> CheckAsync(CancellationToken ct = default);
+}

@@ -8,11 +8,20 @@
 | Prefix error code | `APP-` |
 | Dikerjakan di | M0–M9 |
 
-## Interface
-_Belum ada — diisi saat M0–M9._
+## Struktur
+| File | Fungsi |
+|---|---|
+| `Program.cs` | Startup: `AppPaths`, `FileLogger`, hapus log > 30 hari, cek admin, log exception tak terduga, buka `MainForm` |
+| `app.manifest` | `requireAdministrator` → UAC; target Windows 10/11 |
+| `Forms/XxxForm.cs` | Konstruktor + event handler tipis (panggil Controller) |
+| `Forms/XxxForm.Layout.cs` | Membuat & menata kontrol (`TableLayoutPanel`), tanpa logika |
 
 ## Error code
-_Belum ada — daftarkan juga di `NetSwitch.Core/Errors/ErrorCodes.cs`._
+| Kode | Arti |
+|---|---|
+| `APP-001` | Aplikasi tidak berjalan sebagai Administrator |
 
 ## Cara test manual
-_Diisi saat M0–M9._
+1. Double-click `NetSwitch.exe` → UAC muncul → Yes → jendela menampilkan "Administrator: Ya ✓" dan "Folder data: …".
+2. Buka `data\logs\<hari ini>.log` → ada baris `[UI] NetSwitch … started` dan `[UI] NetSwitch closed.` setelah jendela ditutup.
+3. Error tak terduga di UI → muncul pesan berisi path log, detail tercatat dengan level `ERROR`.

@@ -41,6 +41,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetSwitch.Templates.Tests",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetSwitch.Validation.Tests", "tests\NetSwitch.Validation.Tests\NetSwitch.Validation.Tests.csproj", "{8DFFD408-03F7-41D8-8F43-A29A34F6E651}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetSwitch.Common.Tests", "tests\NetSwitch.Common.Tests\NetSwitch.Common.Tests.csproj", "{BF0E7860-4759-4826-BCA6-EFE6A26F908E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -118,6 +120,10 @@ Global
 		{8DFFD408-03F7-41D8-8F43-A29A34F6E651}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8DFFD408-03F7-41D8-8F43-A29A34F6E651}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8DFFD408-03F7-41D8-8F43-A29A34F6E651}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BF0E7860-4759-4826-BCA6-EFE6A26F908E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BF0E7860-4759-4826-BCA6-EFE6A26F908E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BF0E7860-4759-4826-BCA6-EFE6A26F908E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BF0E7860-4759-4826-BCA6-EFE6A26F908E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{21C94012-4137-4F1E-A57D-3FDF53F64251} = {D00810A2-4AFA-4972-B274-9EF7B01B9797}
@@ -137,5 +143,6 @@ Global
 		{384A3D4A-969E-4A49-8AA5-3FCB714ED597} = {31830EA7-F8FA-4E97-8BFB-607CBBD72640}
 		{796037BE-4574-4FC7-89CF-92D5CEB09805} = {31830EA7-F8FA-4E97-8BFB-607CBBD72640}
 		{8DFFD408-03F7-41D8-8F43-A29A34F6E651} = {31830EA7-F8FA-4E97-8BFB-607CBBD72640}
+		{BF0E7860-4759-4826-BCA6-EFE6A26F908E} = {31830EA7-F8FA-4E97-8BFB-607CBBD72640}
 	EndGlobalSection
 EndGlobal

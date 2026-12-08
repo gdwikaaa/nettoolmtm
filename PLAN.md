@@ -81,6 +81,7 @@ NetSwitch/
 │     ├─ Forms/        (MainForm, TemplateEditorForm, PingForm, DiagnosticsForm)
 │     └─ Controllers/  (MainController, TemplateEditorController, PingController)
 └─ tests/
+   ├─ NetSwitch.Common.Tests/          # IpHelper, FileLogger, AppPaths
    ├─ NetSwitch.Validation.Tests/
    ├─ NetSwitch.Templates.Tests/
    ├─ NetSwitch.Ping.Tests/
@@ -150,9 +151,10 @@ interface IAdapterService      { Task<Result<IReadOnlyList<AdapterInfo>>> GetAda
 interface IIpConfigService     { Task<Result<bool>> SetStaticAsync(string alias, string ip, int prefix, string? gw);
                                  Task<Result<bool>> SetDhcpAsync(string alias);
                                  Task<Result<bool>> SetDnsAsync(string alias, string? dns1, string? dns2); }
-interface IVlanService         { Task<Result<bool>> IsSupportedAsync(string alias);
-                                 Task<Result<int>>  GetVlanAsync(string alias);
+interface IVlanService         { Task<Result<VlanCapability>> GetCapabilityAsync(string alias);   // supported? keyword? current value
                                  Task<Result<bool>> SetVlanAsync(string alias, int vlanId, CancellationToken ct); }
+interface ITemplateValidator   { IReadOnlyList<ValidationError> Validate(NetworkTemplate t, IEnumerable<NetworkTemplate>? others); }
+interface IAppLogger           { void Write(LogLevel level, string tag, string message); }   // + Info/Warn/Error/Debug
 interface ITemplateRepository  { Task<Result<IReadOnlyList<NetworkTemplate>>> LoadAsync();
                                  Task<Result<bool>> SaveAsync(IEnumerable<NetworkTemplate> t); }
 interface ISnapshotService     { Task<Result<string>> SaveAsync(AdapterInfo current);   // return path
@@ -162,6 +164,7 @@ interface IPingService         { Task<PingResult> PingOnceAsync(string host, int
 interface IHealthCheck         { string ModuleName { get; } Task<HealthResult> CheckAsync(); }
 ```
 Semua method mengembalikan `Result` — **tidak melempar exception ke UI**.
+Versi lengkap (dengan `CancellationToken ct = default` di semua method async) ada di `src/NetSwitch.Core/Interfaces/IServices.cs`.
 
 ### M-LOG — NetSwitch.Common
 - Logger sederhana ke `<DataDir>\logs\yyyy-MM-dd.log`.
