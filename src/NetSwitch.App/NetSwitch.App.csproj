@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Output file is NetSwitch.exe -->
+    <AssemblyName>NetSwitch</AssemblyName>
+    <RootNamespace>NetSwitch.App</RootNamespace>
+    <Version>0.1.0</Version>
+
+    <!-- Asks Windows for Administrator (UAC) on start -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- Sharp UI on every laptop screen / scaling setting -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetSwitch.Core\NetSwitch.Core.csproj" />
+    <ProjectReference Include="..\NetSwitch.Common\NetSwitch.Common.csproj" />
+    <ProjectReference Include="..\NetSwitch.Validation\NetSwitch.Validation.csproj" />
+    <ProjectReference Include="..\NetSwitch.Shell\NetSwitch.Shell.csproj" />
+    <ProjectReference Include="..\NetSwitch.Adapters\NetSwitch.Adapters.csproj" />
+    <ProjectReference Include="..\NetSwitch.IpConfig\NetSwitch.IpConfig.csproj" />
+    <ProjectReference Include="..\NetSwitch.Vlan\NetSwitch.Vlan.csproj" />
+    <ProjectReference Include="..\NetSwitch.Templates\NetSwitch.Templates.csproj" />
+    <ProjectReference Include="..\NetSwitch.Snapshot\NetSwitch.Snapshot.csproj" />
+    <ProjectReference Include="..\NetSwitch.Ping\NetSwitch.Ping.csproj" />
+    <ProjectReference Include="..\NetSwitch.Orchestration\NetSwitch.Orchestration.csproj" />
+    <ProjectReference Include="..\NetSwitch.Diagnostics\NetSwitch.Diagnostics.csproj" />
+  </ItemGroup>
+
+</Project>

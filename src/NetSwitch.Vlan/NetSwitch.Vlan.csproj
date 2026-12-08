@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetSwitch.Core\NetSwitch.Core.csproj" />
+    <ProjectReference Include="..\NetSwitch.Common\NetSwitch.Common.csproj" />
+    <ProjectReference Include="..\NetSwitch.Shell\NetSwitch.Shell.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

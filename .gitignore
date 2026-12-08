@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+publish/
+*.user
+.vs/
+TestResults/
+
+# NetSwitch runtime data (portable data folder) and NIC reports (contain MAC / computer name)
+data/
+tools/nic-check/NIC-Report_*.txt
