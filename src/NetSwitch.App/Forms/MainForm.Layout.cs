@@ -35,8 +35,8 @@ public partial class MainForm
         AutoScaleMode = AutoScaleMode.Dpi;
         Text = "NetSwitch";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(760, 480);
-        ClientSize = new Size(1080, 620);
+        MinimumSize = new Size(860, 600);
+        ClientSize = new Size(1080, 720);
 
         // ---------- adapter bar ----------
         var adapterCaption = new Label { Text = "Adapter:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 6, 0) };
@@ -97,24 +97,30 @@ public partial class MainForm
         var logGroup = new GroupBox { Text = "Log", Dock = DockStyle.Fill, Padding = new Padding(6) };
         logGroup.Controls.Add(_logTextBox);
 
-        // ---------- root: rows stacked top to bottom; the log takes the remaining space ----------
+        // ---------- templates (own control, see TemplatePanel) ----------
+        _templatePanel.Dock = DockStyle.Fill;
+        _templatePanel.Margin = new Padding(0, 0, 0, 6);
+
+        // ---------- root: rows stacked top to bottom; templates and log share the remaining space ----------
         var root = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             Padding = new Padding(12),
             ColumnCount = 1,
-            RowCount = 4,
+            RowCount = 5,
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 60f)); // templates
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 40f)); // log
 
         root.Controls.Add(adapterBar, column: 0, row: 0);
         root.Controls.Add(_configLabel, column: 0, row: 1);
         root.Controls.Add(_detailsLabel, column: 0, row: 2);
-        root.Controls.Add(logGroup, column: 0, row: 3);
+        root.Controls.Add(_templatePanel, column: 0, row: 3);
+        root.Controls.Add(logGroup, column: 0, row: 4);
 
         // ---------- status strip ----------
         _dataDirectoryLabel.Spring = true; // takes the remaining width

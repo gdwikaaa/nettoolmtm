@@ -71,6 +71,8 @@ public static class ErrorCodes
     {
         public const string FileCorrupt = "TPL-001";
         public const string SaveFailed = "TPL-002";
+        public const string NewerVersion = "TPL-003";
+        public const string ReadFailed = "TPL-004";
     }
 
     /// <summary>Snapshots (NetSwitch.Snapshot)</summary>

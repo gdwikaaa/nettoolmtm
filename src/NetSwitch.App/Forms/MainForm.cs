@@ -13,6 +13,7 @@ public partial class MainForm : Form
     private const int MaxLogChars = 200_000;
 
     private readonly MainController _controller;
+    private readonly TemplatePanel _templatePanel;
     private readonly FileLogger _logger;
     private readonly Action<string?> _openPingWindow;
     private readonly Action<IWin32Window, AdapterInfo> _openIpTestDialog;
@@ -20,10 +21,11 @@ public partial class MainForm : Form
 
     /// <param name="openPingWindow">Opens a Ping window for a host (given by Program.cs, which owns the services).</param>
     /// <param name="openIpTestDialog">Shows the IP test dialog; returns when it is closed.</param>
-    public MainForm(MainController controller, FileLogger logger, bool isAdministrator, string dataDirectory,
+    public MainForm(MainController controller, TemplatePanel templatePanel, FileLogger logger, bool isAdministrator, string dataDirectory,
         Action<string?> openPingWindow, Action<IWin32Window, AdapterInfo> openIpTestDialog)
     {
         _controller = controller;
+        _templatePanel = templatePanel;
         _logger = logger;
         _openPingWindow = openPingWindow;
         _openIpTestDialog = openIpTestDialog;

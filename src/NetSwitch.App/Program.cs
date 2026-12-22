@@ -12,6 +12,7 @@ using NetSwitch.Core.Models;
 using NetSwitch.IpConfig;
 using NetSwitch.Ping;
 using NetSwitch.Shell;
+using NetSwitch.Templates;
 using NetSwitch.Validation;
 using NetSwitch.Vlan;
 
@@ -67,7 +68,11 @@ internal static class Program
             form.ShowDialog(owner);
         }
 
-        Application.Run(new MainForm(mainController, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog));
+        ITemplateRepository templateRepository = new TemplateRepository(paths.TemplatesFile, logger);
+        var templatePanel = new TemplatePanel(new TemplateController(templateRepository, validator, logger));
+
+        Application.Run(new MainForm(
+            mainController, templatePanel, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog));
 
         logger.Info(LogTags.Ui, "NetSwitch closed.");
     }

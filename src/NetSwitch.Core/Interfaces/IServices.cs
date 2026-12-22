@@ -38,6 +38,12 @@ public interface ITemplateRepository
 {
     Task<Result<IReadOnlyList<NetworkTemplate>>> LoadAsync(CancellationToken ct = default);
     Task<Result<bool>> SaveAsync(IEnumerable<NetworkTemplate> templates, CancellationToken ct = default);
+
+    /// <summary>Writes templates to another file, to share with a colleague.</summary>
+    Task<Result<bool>> ExportAsync(string path, IEnumerable<NetworkTemplate> templates, CancellationToken ct = default);
+
+    /// <summary>Reads templates from another file. Does not change templates.json.</summary>
+    Task<Result<IReadOnlyList<NetworkTemplate>>> ImportAsync(string path, CancellationToken ct = default);
 }
 
 /// <summary>Saves the adapter config before apply, for rollback. (NetSwitch.Snapshot)</summary>

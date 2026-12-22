@@ -17,6 +17,10 @@
 | `Forms/XxxForm.Layout.cs` | Membuat & menata kontrol (`TableLayoutPanel`), tanpa logika |
 | `Controllers/MainController.cs` | Muat adapter, auto-pilih, simpan pilihan ke settings, format teks tampilan |
 | `Forms/MainForm.cs` | Dropdown adapter + Refresh + "Tampilkan semua" + Ping…, status, konfigurasi saat ini, panel log live |
+| `Forms/TemplatePanel.cs` | Daftar template + cari/grup + detail + Baru/Edit/Duplikat/Hapus (UserControl di dalam MainForm) |
+| `Controllers/TemplateController.cs` | Muat, saring, simpan, hapus, duplikat template |
+| `Forms/TemplateEditorForm.cs` | Buat/edit template, ikon merah di isian salah |
+| `Controllers/TemplateEditorController.cs` | Ubah isian form menjadi `NetworkTemplate`, validasi, simpan |
 | `Forms/IpTestForm.cs` | Jendela "Uji IP/VLAN…" (M4/M5): set VLAN / static / DNS / DHCP manual pada adapter terpilih, dengan konfirmasi |
 | `Controllers/IpTestController.cs` | Validasi input lalu panggil `IIpConfigService` / `IVlanService` |
 | `Controllers/PingController.cs` | Start/Stop ping, statistik, teks status. Satu controller per jendela Ping |
