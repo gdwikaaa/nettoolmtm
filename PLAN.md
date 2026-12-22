@@ -85,6 +85,7 @@ NetSwitch/
    ├─ NetSwitch.Shell.Tests/           # escape + powershell.exe asli (baca saja)
    ├─ NetSwitch.Adapters.Tests/        # FakePowerShellRunner + AdapterSelector
    ├─ NetSwitch.IpConfig.Tests/        # FakePowerShellRunner; tidak mengubah jaringan
+   ├─ NetSwitch.Vlan.Tests/            # deteksi keyword + alur set VLAN (fake)
    ├─ NetSwitch.Validation.Tests/
    ├─ NetSwitch.Templates.Tests/
    ├─ NetSwitch.Ping.Tests/
@@ -214,7 +215,7 @@ Fallback: implementasi `NetshIpConfigService` (perintah `netsh` seperti di .bat)
 - Di luar scope v1: driver yang VLAN-nya lewat Intel PROSet/ANS (adapter virtual per VLAN) → backlog.
 - Tidak didukung → error `VLAN-001`, UI menonaktifkan apply template ber-VLAN di adapter itu.
 - Skip jika nilai sudah sama (hindari restart adapter percuma).
-- Setelah set: adapter restart → polling `Get-NetAdapter` sampai `Status = Up` (timeout 15 s → `VLAN-003`).
+- Setelah set: adapter restart → polling sampai `Status = Up` **dan** interface IPv4 ada (timeout 15 s → `VLAN-003`).
 - Fallback kedua: `Set-NetAdapter -VlanID` (hanya adapter tertentu).
 
 ### M-TPL — NetSwitch.Templates
@@ -305,8 +306,8 @@ Aturan UI:
 | `VAL-` | Validation | `VAL-003` gateway beda subnet |
 | `PS-`  | Shell | `PS-001` powershell.exe gagal start, `PS-002` timeout, `PS-003` cmdlet error |
 | `ADP-` | Adapters | `ADP-001` adapter tidak ditemukan |
-| `NET-` | IpConfig | `NET-001` gagal set IP, `NET-002` gagal set DNS, `NET-003` input tidak valid |
-| `VLAN-`| Vlan | `VLAN-001` tidak didukung, `VLAN-002` gagal set, `VLAN-003` adapter tidak Up setelah timeout |
+| `NET-` | IpConfig | `NET-001` gagal set IP, `NET-002` gagal set DNS, `NET-003` input tidak valid, `NET-004` adapter sedang restart/nonaktif |
+| `VLAN-`| Vlan | `VLAN-001` tidak didukung, `VLAN-002` gagal set, `VLAN-003` adapter tidak Up setelah timeout, `VLAN-004` di luar batas driver, `VLAN-005` gagal baca |
 | `TPL-` | Templates | `TPL-001` file rusak, `TPL-002` gagal simpan |
 | `SNAP-`| Snapshot | `SNAP-001` snapshot tidak ada |
 | `PING-`| Ping | `PING-001` host tidak valid |

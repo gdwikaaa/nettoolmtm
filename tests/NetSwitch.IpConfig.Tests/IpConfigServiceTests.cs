@@ -106,6 +106,7 @@ public class IpConfigServiceTests
     [Theory]
     [InlineData("PS-003", "Access is denied.", "NET-001")]
     [InlineData("PS-003", "NETSWITCH_ADAPTER_NOT_FOUND", "ADP-001")]
+    [InlineData("PS-003", "NETSWITCH_IPV4_NOT_READY", "NET-004")]
     [InlineData("PS-002", "", "PS-002")]
     public async Task RunnerErrors_AreMapped(string psCode, string detail, string expected)
     {
@@ -149,6 +150,7 @@ public class IpConfigServiceTests
     [InlineData("NET-001", true)]
     [InlineData("NET-002", true)]
     [InlineData("NET-003", false)]
+    [InlineData("NET-004", false)]
     [InlineData("ADP-001", false)]
     [InlineData("PS-002", false)]
     public async Task Fallback_OnlyWhenWindowsRejectedTheChange(string code, bool expectBackup)

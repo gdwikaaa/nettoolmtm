@@ -58,7 +58,7 @@ public partial class MainForm
         _pingButton.AutoSize = true;
         _pingButton.Anchor = AnchorStyles.Left;
 
-        _ipTestButton.Text = "Uji IP…";
+        _ipTestButton.Text = "Uji IP/VLAN…";
         _ipTestButton.AutoSize = true;
         _ipTestButton.Anchor = AnchorStyles.Left;
 

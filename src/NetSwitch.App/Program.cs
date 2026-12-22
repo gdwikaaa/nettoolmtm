@@ -13,6 +13,7 @@ using NetSwitch.IpConfig;
 using NetSwitch.Ping;
 using NetSwitch.Shell;
 using NetSwitch.Validation;
+using NetSwitch.Vlan;
 
 namespace NetSwitch.App;
 
@@ -49,7 +50,8 @@ internal static class Program
         var powerShell = new PowerShellRunner(logger);
         IAdapterService adapterService = new AdapterService(powerShell, logger);
         var settingsStore = new SettingsStore(paths.SettingsFile, logger);
-        var mainController = new MainController(adapterService, settingsStore, logger);
+        IVlanService vlanService = new VlanService(powerShell, logger);
+        var mainController = new MainController(adapterService, vlanService, settingsStore, logger);
         IPingService pingService = new PingService(logger);
         ITemplateValidator validator = new TemplateValidator();
         // Cmdlets first; netsh only when Windows rejects the cmdlets.
@@ -61,7 +63,7 @@ internal static class Program
 
         void OpenIpTestDialog(IWin32Window owner, AdapterInfo adapter)
         {
-            using var form = new IpTestForm(new IpTestController(ipConfigService, validator, logger, adapter));
+            using var form = new IpTestForm(new IpTestController(ipConfigService, vlanService, validator, logger, adapter));
             form.ShowDialog(owner);
         }
 

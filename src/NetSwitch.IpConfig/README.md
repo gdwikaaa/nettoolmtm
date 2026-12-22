@@ -42,6 +42,7 @@ Penghapusan dilakukan di ActiveStore (sekarang) dan PersistentStore (setelah reb
 | `NET-001` | Gagal set IP / DHCP |
 | `NET-002` | Gagal set DNS |
 | `NET-003` | Input tidak valid; tidak ada perintah yang dijalankan |
+| `NET-004` | Interface IPv4 belum ada: adapter sedang restart atau dinonaktifkan |
 | `ADP-001` | Adapter dengan nama itu tidak ada |
 
 Timeout/batal/gagal start diteruskan apa adanya (`PS-xxx`).

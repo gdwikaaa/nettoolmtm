@@ -11,7 +11,10 @@ public partial class IpTestForm
     private readonly TextBox _gatewayTextBox = new();
     private readonly TextBox _dns1TextBox = new();
     private readonly TextBox _dns2TextBox = new();
+    private readonly NumericUpDown _vlanNumeric = new();
+    private readonly Label _vlanHintLabel = new();
     private readonly FlowLayoutPanel _buttonBar = new();
+    private readonly Button _vlanButton = new();
     private readonly Button _staticButton = new();
     private readonly Button _dnsButton = new();
     private readonly Button _dhcpButton = new();
@@ -23,7 +26,7 @@ public partial class IpTestForm
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "Uji IP — NetSwitch";
+        Text = "Uji IP/VLAN — NetSwitch";
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false;
         MaximizeBox = false;
@@ -40,6 +43,10 @@ public partial class IpTestForm
         _inputTable.ColumnCount = 3;
         _prefixNumeric.Minimum = 1;
         _prefixNumeric.Maximum = 32;
+        _vlanNumeric.Maximum = 4094;
+        _vlanNumeric.Enabled = false;
+        _vlanHintLabel.Text = "membaca…";
+        AddRow("VLAN ID:", _vlanNumeric, _vlanHintLabel);
         AddRow("IP address:", _ipTextBox, new Label());
         AddRow("Prefix:", _prefixNumeric, _maskLabel);
         AddRow("Gateway:", _gatewayTextBox, new Label { Text = "kosong = tanpa gateway" });
@@ -47,12 +54,14 @@ public partial class IpTestForm
         AddRow("DNS 2:", _dns2TextBox, new Label());
 
         // ---------- buttons ----------
+        _vlanButton.Text = "Set VLAN";
+        _vlanButton.Enabled = false;
         _staticButton.Text = "Set IP static";
         _dnsButton.Text = "Set DNS";
         _dhcpButton.Text = "Kembali ke DHCP";
         _buttonBar.AutoSize = true;
         _buttonBar.Margin = new Padding(0, 10, 0, 6);
-        foreach (Button button in new[] { _staticButton, _dnsButton, _dhcpButton })
+        foreach (Button button in new[] { _vlanButton, _staticButton, _dnsButton, _dhcpButton })
         {
             button.AutoSize = true;
             _buttonBar.Controls.Add(button);

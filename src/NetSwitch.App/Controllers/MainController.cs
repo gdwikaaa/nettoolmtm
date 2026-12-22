@@ -18,13 +18,15 @@ public sealed record AdapterListState(IReadOnlyList<AdapterInfo> Adapters, Adapt
 public sealed class MainController
 {
     private readonly IAdapterService _adapterService;
+    private readonly IVlanService _vlanService;
     private readonly SettingsStore _settingsStore;
     private readonly IAppLogger _logger;
     private AppSettings _settings;
 
-    public MainController(IAdapterService adapterService, SettingsStore settingsStore, IAppLogger logger)
+    public MainController(IAdapterService adapterService, IVlanService vlanService, SettingsStore settingsStore, IAppLogger logger)
     {
         _adapterService = adapterService;
+        _vlanService = vlanService;
         _settingsStore = settingsStore;
         _logger = logger;
         _settings = settingsStore.Load();
@@ -67,6 +69,10 @@ public sealed class MainController
         SaveSettings(_settings with { LastAdapterAlias = adapter.Alias });
     }
 
+    /// <summary>VLAN badge, e.g. "VLAN ✓ 888 (RegVlanid)". Separate from loading adapters so the list appears first.</summary>
+    public async Task<string> GetVlanTextAsync(AdapterInfo adapter, CancellationToken ct = default) =>
+        FormatVlan(await _vlanService.GetCapabilityAsync(adapter.Alias, ct));
+
     /// <summary>The Ping window starts with the gateway of the selected adapter (most common check).</summary>
     public static string? DefaultPingHost(AdapterInfo? adapter) => adapter?.Gateway;
 
@@ -106,10 +112,32 @@ public sealed class MainController
         return $"{ip}  ·  {gateway}  ·  {dns}  ·  {mode}";
     }
 
-    public static string FormatDetails(AdapterInfo adapter)
+    public static string FormatVlan(Result<VlanCapability> result)
+    {
+        if (!result.Ok)
+        {
+            return $"VLAN ? {result.Error}";
+        }
+
+        VlanCapability vlan = result.Value!;
+        if (!vlan.IsSupported)
+        {
+            return "VLAN ✗ (tidak didukung driver)";
+        }
+
+        string value = vlan.CurrentValue switch
+        {
+            null => "?",
+            0 => "0 = tanpa tag",
+            int id => id.ToString(),
+        };
+        return $"VLAN ✓ {value} ({vlan.RegistryKeyword})";
+    }
+
+    public static string FormatDetails(AdapterInfo adapter, string vlanText)
     {
         string speed = adapter.LinkSpeed is null ? "" : $"  ·  {adapter.LinkSpeed}";
-        return $"MAC {adapter.MacAddress}{speed}  ·  VLAN: dibaca mulai M5";
+        return $"MAC {adapter.MacAddress}{speed}  ·  {vlanText}";
     }
 
     private static string SafeMask(int prefix) => prefix is >= 0 and <= 32 ? IpHelper.PrefixToMask(prefix) : "?";

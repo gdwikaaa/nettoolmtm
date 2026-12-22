@@ -8,16 +8,15 @@ namespace NetSwitch.IpConfig;
 /// <summary>What both implementations (cmdlet and netsh) share: finding the adapter, running, error mapping.</summary>
 internal static class IpConfigScript
 {
-    private const string NotFoundMarker = "NETSWITCH_ADAPTER_NOT_FOUND";
+    private const string NotReadyMarker = "NETSWITCH_IPV4_NOT_READY";
 
     /// <summary>
-    /// Sets $i to the interface index of the adapter with exactly this name.
-    /// "-InterfaceAlias X" is avoided because it accepts wildcards: a name with [ ] or * would match wrongly.
+    /// Sets $i to the interface index of the adapter. Windows removes the IPv4 interface while an adapter
+    /// is disabled or restarting; stop with a clear error then, because no command can work.
     /// </summary>
-    public static string FindAdapter(string alias) => $$"""
-        $adapter = Get-NetAdapter | Where-Object { $_.Name -eq {{PowerShellEscape.Quote(alias)}} } | Select-Object -First 1
-        if (-not $adapter) { throw '{{NotFoundMarker}}' }
+    public static string FindAdapter(string alias) => AdapterScript.Find(alias) + $$"""
         $i = $adapter.ifIndex
+        if (-not (Get-NetIPInterface -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue)) { throw '{{NotReadyMarker}}' }
 
         """;
 
@@ -39,8 +38,11 @@ internal static class IpConfigScript
         if (error.Code == ErrorCodes.Ps.CmdletError)
         {
             string detail = error.Detail ?? error.Message;
-            error = detail.Contains(NotFoundMarker, StringComparison.Ordinal)
+            error = detail.Contains(AdapterScript.NotFoundMarker, StringComparison.Ordinal)
                 ? new AppError(ErrorCodes.Adp.NotFound, $"Adapter '{alias}' tidak ditemukan.")
+                : detail.Contains(NotReadyMarker, StringComparison.Ordinal)
+                ? new AppError(ErrorCodes.Net.AdapterNotReady,
+                    $"Adapter '{alias}' sedang restart atau dinonaktifkan. Tunggu sampai terhubung, lalu coba lagi.")
                 : new AppError(failCode, $"{action} pada '{alias}' gagal: {FirstLine(detail)}", detail);
         }
 

@@ -40,7 +40,7 @@ public partial class MainForm : Form
         FormClosed += (_, _) => _logger.LineWritten -= AppendLogLine;
         _refreshButton.Click += async (_, _) => await ReloadAdaptersAsync();
         _showAllCheckBox.CheckedChanged += async (_, _) => await ReloadAdaptersAsync();
-        _adapterComboBox.SelectedIndexChanged += (_, _) => OnAdapterSelectionChanged();
+        _adapterComboBox.SelectedIndexChanged += async (_, _) => await OnAdapterSelectionChangedAsync();
         _pingButton.Click += (_, _) => _openPingWindow(MainController.DefaultPingHost(SelectedAdapter));
         _ipTestButton.Click += async (_, _) => await OpenIpTestAsync();
     }
@@ -64,6 +64,7 @@ public partial class MainForm : Form
             // `await`: the UI thread is free while PowerShell runs → window does not freeze.
             AdapterListState state = await _controller.LoadAdaptersAsync(_showAllCheckBox.Checked);
             FillAdapterList(state);
+            await ShowVlanAsync();
         }
         finally
         {
@@ -96,7 +97,7 @@ public partial class MainForm : Form
         }
     }
 
-    private void OnAdapterSelectionChanged()
+    private async Task OnAdapterSelectionChangedAsync()
     {
         if (_isFillingAdapters || _adapterComboBox.SelectedItem is not AdapterListItem item)
         {
@@ -105,6 +106,21 @@ public partial class MainForm : Form
 
         _controller.OnAdapterSelected(item.Adapter);
         ShowAdapter(item.Adapter);
+        await ShowVlanAsync();
+    }
+
+    private async Task ShowVlanAsync()
+    {
+        if (SelectedAdapter is not { } adapter)
+        {
+            return;
+        }
+
+        string vlanText = await _controller.GetVlanTextAsync(adapter);
+        if (ReferenceEquals(adapter, SelectedAdapter)) // the user may have picked another adapter meanwhile
+        {
+            _detailsLabel.Text = MainController.FormatDetails(adapter, vlanText);
+        }
     }
 
     private void ShowAdapter(AdapterInfo adapter)
@@ -112,7 +128,7 @@ public partial class MainForm : Form
         _statusLabel.Text = MainController.FormatStatus(adapter.Status);
         _statusLabel.ForeColor = adapter.Status == AdapterStatus.Up ? Color.ForestGreen : Color.Firebrick;
         _configLabel.Text = "Saat ini:  " + MainController.FormatConfig(adapter);
-        _detailsLabel.Text = MainController.FormatDetails(adapter);
+        _detailsLabel.Text = MainController.FormatDetails(adapter, "VLAN …");
     }
 
     private void ShowError(string message)

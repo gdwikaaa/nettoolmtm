@@ -1,11 +1,12 @@
 using NetSwitch.App.Controllers;
 using NetSwitch.Common.Net;
+using NetSwitch.Core;
 using NetSwitch.Core.Models;
 
 namespace NetSwitch.App.Forms;
 
 /// <summary>
-/// Test window for the IP module (M4): set static IP, DNS or DHCP on one adapter by hand.
+/// Test window for the IP and VLAN modules (M4/M5): change one adapter by hand.
 /// Opened as a dialog, so the main window cannot start something else meanwhile.
 /// </summary>
 public partial class IpTestForm : Form
@@ -23,6 +24,8 @@ public partial class IpTestForm : Form
         _staticButton.Click += async (_, _) => await RunAsync("Set IP static", () => _controller.SetStaticAsync(ReadInput()));
         _dnsButton.Click += async (_, _) => await RunAsync("Set DNS", () => _controller.SetDnsAsync(ReadInput()));
         _dhcpButton.Click += async (_, _) => await RunAsync("Kembali ke DHCP", _controller.SetDhcpAsync);
+        _vlanButton.Click += async (_, _) => await RunAsync("Set VLAN (adapter restart)", () => _controller.SetVlanAsync((int)_vlanNumeric.Value));
+        Shown += async (_, _) => await LoadVlanAsync();
         FormClosing += (_, e) => e.Cancel = _isBusy; // do not close halfway through a change
     }
 
@@ -38,6 +41,24 @@ public partial class IpTestForm : Form
             _dns2TextBox.Text = adapter.DnsServers.ElementAtOrDefault(1);
         }
         ShowMask();
+    }
+
+    /// <summary>The VLAN button stays disabled until the driver is known to support it.</summary>
+    private async Task LoadVlanAsync()
+    {
+        Result<VlanCapability> result = await _controller.GetVlanAsync();
+        if (IsDisposed)
+        {
+            return; // closed while reading
+        }
+
+        _vlanHintLabel.Text = MainController.FormatVlan(result);
+        if (result.Ok && result.Value!.IsSupported)
+        {
+            _vlanNumeric.Value = Math.Clamp(result.Value.CurrentValue ?? 0, 0, (int)_vlanNumeric.Maximum);
+            _vlanNumeric.Enabled = true;
+            _vlanButton.Enabled = true;
+        }
     }
 
     private NetworkTemplate ReadInput() => new()
@@ -67,6 +88,7 @@ public partial class IpTestForm : Form
         {
             IpTestOutcome outcome = await action();
             ShowMessage(outcome.Message, outcome.Ok ? Color.ForestGreen : Color.Firebrick);
+            await LoadVlanAsync();
         }
         finally
         {

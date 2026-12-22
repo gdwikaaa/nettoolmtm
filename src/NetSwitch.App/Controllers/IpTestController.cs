@@ -9,18 +9,20 @@ namespace NetSwitch.App.Controllers;
 public sealed record IpTestOutcome(bool Ok, string Message);
 
 /// <summary>
-/// Logic behind IpTestForm (M4): validate the input, then call the IP service for one adapter.
+/// Logic behind IpTestForm (M4/M5): validate the input, then call the IP or VLAN service for one adapter.
 /// Input is carried in a NetworkTemplate, so the normal template validator can be reused.
 /// </summary>
 public sealed class IpTestController
 {
     private readonly IIpConfigService _ipConfig;
+    private readonly IVlanService _vlan;
     private readonly ITemplateValidator _validator;
     private readonly IAppLogger _logger;
 
-    public IpTestController(IIpConfigService ipConfig, ITemplateValidator validator, IAppLogger logger, AdapterInfo adapter)
+    public IpTestController(IIpConfigService ipConfig, IVlanService vlan, ITemplateValidator validator, IAppLogger logger, AdapterInfo adapter)
     {
         _ipConfig = ipConfig;
+        _vlan = vlan;
         _validator = validator;
         _logger = logger;
         Adapter = adapter;
@@ -45,6 +47,14 @@ public sealed class IpTestController
             new NetworkTemplate { UseDhcp = true, DnsAuto = true },
             () => _ipConfig.SetDhcpAsync(Adapter.Alias),
             "Mode DHCP aktif. IP baru bisa butuh beberapa detik — klik Refresh di jendela utama.");
+
+    public Task<Result<VlanCapability>> GetVlanAsync() => _vlan.GetCapabilityAsync(Adapter.Alias);
+
+    public Task<IpTestOutcome> SetVlanAsync(int vlanId) =>
+        RunAsync(
+            new NetworkTemplate { UseDhcp = true, DnsAuto = true, VlanId = vlanId },
+            () => _vlan.SetVlanAsync(Adapter.Alias, vlanId),
+            vlanId == 0 ? "VLAN dilepas (0 = tanpa tag), adapter terhubung lagi." : $"VLAN {vlanId} terpasang, adapter terhubung lagi.");
 
     private async Task<IpTestOutcome> RunAsync(NetworkTemplate toValidate, Func<Task<Result<bool>>> action, string successMessage)
     {

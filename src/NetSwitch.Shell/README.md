@@ -16,6 +16,8 @@ interface IPowerShellRunner {
 }
 record PowerShellResult(string StdOut, string StdErr, int ExitCode, TimeSpan Duration);
 ```
+`AdapterScript.Find(alias)`: potongan script untuk mencari adapter dengan nama persis (dipakai IpConfig dan Vlan).
+
 Implementasi: `PowerShellRunner` (default timeout 30 s). Interface ada di modul ini (bukan Core) karena hanya dipakai Adapters/IpConfig/Vlan.
 
 ## Cara kerja

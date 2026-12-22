@@ -53,6 +53,7 @@ public static class ErrorCodes
         public const string SetIpFailed = "NET-001";
         public const string SetDnsFailed = "NET-002";
         public const string InvalidInput = "NET-003";
+        public const string AdapterNotReady = "NET-004";
     }
 
     /// <summary>VLAN (NetSwitch.Vlan)</summary>
@@ -61,6 +62,8 @@ public static class ErrorCodes
         public const string NotSupported = "VLAN-001";
         public const string SetFailed = "VLAN-002";
         public const string AdapterNotUp = "VLAN-003";
+        public const string OutOfRange = "VLAN-004";
+        public const string ReadFailed = "VLAN-005";
     }
 
     /// <summary>Templates file (NetSwitch.Templates)</summary>

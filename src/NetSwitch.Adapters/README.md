@@ -24,7 +24,7 @@ Implementasi: `AdapterService` (butuh `IPowerShellRunner`).
 registry `HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\<guid>\NameServer` (kosong = DNS otomatis).
 Output: `ConvertTo-Json -InputObject @($items)` → selalu array, juga jika hanya 1 adapter.
 
-VLAN (`AdapterInfo.VlanId`) belum dibaca — itu tugas `NetSwitch.Vlan` (M5).
+VLAN (`AdapterInfo.VlanId`) tidak diisi di sini — dibaca lewat `NetSwitch.Vlan`.
 
 ## Error code
 | Kode | Arti |
