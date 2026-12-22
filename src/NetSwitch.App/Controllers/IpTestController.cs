@@ -1,4 +1,5 @@
 using NetSwitch.Core;
+using NetSwitch.Core.Errors;
 using NetSwitch.Core.Interfaces;
 using NetSwitch.Core.Logging;
 using NetSwitch.Core.Models;
@@ -45,8 +46,22 @@ public sealed class IpTestController
     public Task<IpTestOutcome> SetDhcpAsync() =>
         RunAsync(
             new NetworkTemplate { UseDhcp = true, DnsAuto = true },
-            () => _ipConfig.SetDhcpAsync(Adapter.Alias),
-            "Mode DHCP aktif. IP baru bisa butuh beberapa detik — klik Refresh di jendela utama.");
+            ResetToDhcpAsync,
+            "Mode DHCP aktif, VLAN 0 (tanpa tag). IP baru bisa butuh beberapa detik — klik Refresh di jendela utama.");
+
+    /// <summary>VLAN first: changing it restarts the adapter, and DHCP must ask for an IP on the untagged network.</summary>
+    private async Task<Result<bool>> ResetToDhcpAsync()
+    {
+        Result<bool> vlan = await _vlan.SetVlanAsync(Adapter.Alias, 0);
+
+        // A driver without VLAN support never has a tag, so there is nothing to reset.
+        if (!vlan.Ok && vlan.Error!.Code != ErrorCodes.Vlan.NotSupported)
+        {
+            return Result<bool>.Failure(vlan.Error with { Message = vlan.Error.Message + " DHCP belum diaktifkan." });
+        }
+
+        return await _ipConfig.SetDhcpAsync(Adapter.Alias);
+    }
 
     public Task<Result<VlanCapability>> GetVlanAsync() => _vlan.GetCapabilityAsync(Adapter.Alias);
 

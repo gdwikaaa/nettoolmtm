@@ -23,7 +23,7 @@ public partial class IpTestForm : Form
         _prefixNumeric.ValueChanged += (_, _) => ShowMask();
         _staticButton.Click += async (_, _) => await RunAsync("Set IP static", () => _controller.SetStaticAsync(ReadInput()));
         _dnsButton.Click += async (_, _) => await RunAsync("Set DNS", () => _controller.SetDnsAsync(ReadInput()));
-        _dhcpButton.Click += async (_, _) => await RunAsync("Kembali ke DHCP", _controller.SetDhcpAsync);
+        _dhcpButton.Click += async (_, _) => await RunAsync("Kembali ke DHCP dan VLAN 0 (adapter bisa restart)", _controller.SetDhcpAsync);
         _vlanButton.Click += async (_, _) => await RunAsync("Set VLAN (adapter restart)", () => _controller.SetVlanAsync((int)_vlanNumeric.Value));
         Shown += async (_, _) => await LoadVlanAsync();
         FormClosing += (_, e) => e.Cancel = _isBusy; // do not close halfway through a change

@@ -14,7 +14,7 @@ Prioritas desain: **ringan, responsif, modular, mudah di-troubleshoot.**
 - Lihat daftar network adapter + konfigurasi saat ini (IP, mask, GW, DNS, VLAN, DHCP/static).
 - Buat / edit / hapus / duplikat **template**.
 - Apply template ke adapter terpilih dengan satu klik.
-- Tombol **"Kembali ke DHCP"**.
+- Tombol **"Kembali ke DHCP"** — VLAN juga kembali ke 0 (VLAN dulu, lalu DHCP).
 - **Ping**: sekali, terus-menerus (seperti `ping -t`), dan otomatis setelah apply.
 - Validasi input sebelum apply.
 - Snapshot sebelum apply + **Rollback**.

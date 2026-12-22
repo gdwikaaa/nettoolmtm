@@ -60,6 +60,7 @@ NIC baru: jalankan `tools/nic-check`. Jika deteksi gagal, tambahkan keyword di `
 2. **Uji IP/VLAN…** → VLAN 0 → 69 → 1069 → 0 dengan **Set VLAN**. Cek di Device Manager → adapter → Advanced → VLAN ID.
 3. Set nilai yang sama → langsung selesai, log berisi "skipped".
 4. Cabut kabel lalu Set VLAN → `VLAN-003` setelah ± 15 detik.
-5. Kembalikan ke nilai semula.
+5. VLAN 69 → **Kembali ke DHCP** → VLAN menjadi 0 dan DHCP aktif.
+6. Kembalikan ke nilai semula.
 
 Unit test: `tests/NetSwitch.Vlan.Tests` (tidak pernah mengubah adapter).
