@@ -17,6 +17,7 @@
 | `Forms/XxxForm.Layout.cs` | Membuat & menata kontrol (`TableLayoutPanel`), tanpa logika |
 | `Controllers/MainController.cs` | Muat adapter, auto-pilih, simpan pilihan ke settings, format teks tampilan |
 | `Forms/MainForm.cs` | Dropdown adapter + Refresh + "Tampilkan semua" + Ping…, status, konfigurasi saat ini, panel log live |
+| `Controllers/ApplyController.cs` | APPLY / Kembali ke DHCP / Rollback: ubah hasil menjadi pesan, tentukan tawaran rollback |
 | `Forms/TemplatePanel.cs` | Daftar template + cari/grup + detail + Baru/Edit/Duplikat/Hapus (UserControl di dalam MainForm) |
 | `Controllers/TemplateController.cs` | Muat, saring, simpan, hapus, duplikat template |
 | `Forms/TemplateEditorForm.cs` | Buat/edit template, ikon merah di isian salah |

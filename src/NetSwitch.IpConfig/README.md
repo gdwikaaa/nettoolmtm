@@ -48,8 +48,8 @@ Penghapusan dilakukan di ActiveStore (sekarang) dan PersistentStore (setelah reb
 Timeout/batal/gagal start diteruskan apa adanya (`PS-xxx`).
 
 ## Batasan
-Jika gagal di tengah `SetStaticAsync` dan netsh juga gagal, adapter bisa tanpa IP. Rollback baru ada di M7;
-sebelum itu, konfigurasi lama tercatat di log (tag `UI`, baris "IP test on ...").
+Jika gagal di tengah `SetStaticAsync` dan netsh juga gagal, adapter bisa tanpa IP. APPLY punya rollback; jendela **Uji IP/VLAN** tidak membuat snapshot:
+untuk jendela itu, konfigurasi lama tercatat di log (tag `UI`, baris "IP test on ...").
 
 ## Cara test manual
 **Catat dulu konfigurasi sekarang (`ipconfig /all`). Jangan lakukan lewat remote desktop.**

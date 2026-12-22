@@ -10,8 +10,10 @@ using NetSwitch.Core.Interfaces;
 using NetSwitch.Core.Logging;
 using NetSwitch.Core.Models;
 using NetSwitch.IpConfig;
+using NetSwitch.Orchestration;
 using NetSwitch.Ping;
 using NetSwitch.Shell;
+using NetSwitch.Snapshot;
 using NetSwitch.Templates;
 using NetSwitch.Validation;
 using NetSwitch.Vlan;
@@ -71,8 +73,13 @@ internal static class Program
         ITemplateRepository templateRepository = new TemplateRepository(paths.TemplatesFile, logger);
         var templatePanel = new TemplatePanel(new TemplateController(templateRepository, validator, logger));
 
+        ISnapshotService snapshotService = new SnapshotService(paths.SnapshotsDirectory, logger);
+        IApplyOrchestrator orchestrator = new ApplyOrchestrator(
+            validator, adapterService, vlanService, ipConfigService, snapshotService, pingService, logger);
+        var applyController = new ApplyController(orchestrator, snapshotService);
+
         Application.Run(new MainForm(
-            mainController, templatePanel, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog));
+            mainController, applyController, templatePanel, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog));
 
         logger.Info(LogTags.Ui, "NetSwitch closed.");
     }

@@ -79,6 +79,19 @@ public interface ITemplateValidator
     IReadOnlyList<ValidationError> Validate(NetworkTemplate template, IEnumerable<NetworkTemplate>? otherTemplates = null);
 }
 
+/// <summary>Runs the complete apply flow. (NetSwitch.Orchestration)</summary>
+public interface IApplyOrchestrator
+{
+    /// <summary>
+    /// Applies a template to one adapter. When it fails, Result.Value is still filled if the flow had started:
+    /// ChangesStarted tells whether a rollback makes sense.
+    /// </summary>
+    Task<Result<ApplyReport>> ApplyAsync(NetworkTemplate template, string alias, IProgress<ApplyStep>? progress = null, CancellationToken ct = default);
+
+    /// <summary>Back to the configuration from before the last apply. Safe to repeat.</summary>
+    Task<Result<ApplyReport>> RollbackAsync(string alias, IProgress<ApplyStep>? progress = null, CancellationToken ct = default);
+}
+
 /// <summary>Each module provides one; run from the Diagnostics menu.</summary>
 public interface IHealthCheck
 {

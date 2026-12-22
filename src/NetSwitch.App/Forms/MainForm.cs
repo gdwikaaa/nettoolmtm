@@ -1,5 +1,6 @@
 using NetSwitch.App.Controllers;
 using NetSwitch.Common.Logging;
+using NetSwitch.Core;
 using NetSwitch.Core.Models;
 
 namespace NetSwitch.App.Forms;
@@ -13,18 +14,22 @@ public partial class MainForm : Form
     private const int MaxLogChars = 200_000;
 
     private readonly MainController _controller;
+    private readonly ApplyController _applyController;
     private readonly TemplatePanel _templatePanel;
     private readonly FileLogger _logger;
     private readonly Action<string?> _openPingWindow;
     private readonly Action<IWin32Window, AdapterInfo> _openIpTestDialog;
+    private bool _isBusy;
+    private bool _isApplying;
     private bool _isFillingAdapters; // true while the combo is being refilled → ignore selection events
 
     /// <param name="openPingWindow">Opens a Ping window for a host (given by Program.cs, which owns the services).</param>
     /// <param name="openIpTestDialog">Shows the IP test dialog; returns when it is closed.</param>
-    public MainForm(MainController controller, TemplatePanel templatePanel, FileLogger logger, bool isAdministrator, string dataDirectory,
+    public MainForm(MainController controller, ApplyController applyController, TemplatePanel templatePanel, FileLogger logger, bool isAdministrator, string dataDirectory,
         Action<string?> openPingWindow, Action<IWin32Window, AdapterInfo> openIpTestDialog)
     {
         _controller = controller;
+        _applyController = applyController;
         _templatePanel = templatePanel;
         _logger = logger;
         _openPingWindow = openPingWindow;
@@ -45,9 +50,109 @@ public partial class MainForm : Form
         _adapterComboBox.SelectedIndexChanged += async (_, _) => await OnAdapterSelectionChangedAsync();
         _pingButton.Click += (_, _) => _openPingWindow(MainController.DefaultPingHost(SelectedAdapter));
         _ipTestButton.Click += async (_, _) => await OpenIpTestAsync();
+        _templatePanel.SelectedTemplateChanged += UpdateActionButtons;
+        _applyButton.Click += async (_, _) => await ApplySelectedAsync();
+        _dhcpButton.Click += async (_, _) => await RunApplyAsync(_applyController.ReturnToDhcpAsync);
+        _rollbackButton.Click += async (_, _) => await ConfirmRollbackAsync();
+        FormClosing += OnFormClosing;
+        UpdateActionButtons();
     }
 
     private AdapterInfo? SelectedAdapter => (_adapterComboBox.SelectedItem as AdapterListItem)?.Adapter;
+
+    // ---------- apply ----------
+
+    private async Task ApplySelectedAsync()
+    {
+        if (_templatePanel.SelectedTemplate is { } template)
+        {
+            await RunApplyAsync((alias, progress) => _applyController.ApplyAsync(template, alias, progress));
+        }
+    }
+
+    private async Task ConfirmRollbackAsync()
+    {
+        if (SelectedAdapter is not { } adapter)
+        {
+            return;
+        }
+
+        Result<string> target = await _applyController.DescribeRollbackAsync(adapter.Alias);
+        if (!target.Ok)
+        {
+            MessageBox.Show(this, target.Error!.ToString(), "Rollback", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        else if (MessageBox.Show(this, $"Kembalikan '{adapter.Alias}' ke kondisi sebelum apply terakhir?\n\n{target.Value}",
+            "Rollback", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK)
+        {
+            await RunApplyAsync(_applyController.RollbackAsync);
+        }
+    }
+
+    /// <summary>Runs apply/DHCP/rollback on the selected adapter: live progress, result, and a rollback offer on failure.</summary>
+    private async Task RunApplyAsync(Func<string, IProgress<ApplyStep>, Task<ApplyOutcome>> action)
+    {
+        if (SelectedAdapter is not { } adapter || _isBusy)
+        {
+            return;
+        }
+
+        // Progress<T> remembers the UI thread, so the callback may touch controls.
+        var progress = new Progress<ApplyStep>(step => ShowApplyMessage(step.ToString(), SystemColors.ControlText));
+        ApplyOutcome outcome;
+        _isApplying = true;
+        SetBusy(true);
+        try
+        {
+            outcome = await action(adapter.Alias, progress);
+        }
+        finally
+        {
+            _isApplying = false;
+            SetBusy(false);
+        }
+
+        ShowApplyMessage(outcome.Message, outcome.Kind switch
+        {
+            ApplyOutcomeKind.Success => Color.ForestGreen,
+            ApplyOutcomeKind.Warning => Color.DarkOrange,
+            _ => Color.Firebrick,
+        });
+        _lastApplyLabel.Text = $"Terakhir: {outcome.Title} {DateTime.Now:HH:mm}";
+        await ReloadAdaptersAsync();
+
+        if (outcome.OfferRollback && MessageBox.Show(this,
+            $"{outcome.Message}\n\nSebagian pengaturan mungkin sudah berubah. Kembalikan ke kondisi sebelumnya sekarang?",
+            "Apply gagal", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
+        {
+            await RunApplyAsync(_applyController.RollbackAsync);
+        }
+    }
+
+    private void ShowApplyMessage(string text, Color color)
+    {
+        _applyMessageLabel.Text = text;
+        _applyMessageLabel.ForeColor = color;
+    }
+
+    private void UpdateActionButtons()
+    {
+        bool ready = !_isBusy && SelectedAdapter is not null;
+        _applyButton.Enabled = ready && _templatePanel.SelectedTemplate is not null;
+        _dhcpButton.Enabled = ready;
+        _rollbackButton.Enabled = ready;
+    }
+
+    private void OnFormClosing(object? sender, FormClosingEventArgs e)
+    {
+        if (_isApplying && e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true; // closing halfway could leave the adapter without an IP
+            MessageBox.Show(this, "Tunggu sampai proses apply selesai.", "NetSwitch", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
+    // ---------- adapters ----------
 
     private async Task OpenIpTestAsync()
     {
@@ -143,12 +248,15 @@ public partial class MainForm : Form
 
     private void SetBusy(bool busy)
     {
+        _isBusy = busy;
         _adapterComboBox.Enabled = !busy;
         _refreshButton.Enabled = !busy;
         _showAllCheckBox.Enabled = !busy;
         _ipTestButton.Enabled = !busy;
+        _templatePanel.Enabled = !_isApplying;
+        UpdateActionButtons();
         UseWaitCursor = busy;
-        if (busy)
+        if (busy && !_isApplying)
         {
             _statusLabel.Text = "Memuat adapter…";
             _statusLabel.ForeColor = SystemColors.GrayText;

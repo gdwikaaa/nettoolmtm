@@ -31,6 +31,9 @@ public partial class TemplatePanel : UserControl
         _deleteButton.Click += async (_, _) => await DeleteSelectedAsync();
     }
 
+    /// <summary>Raised when another template (or none) is selected, so MainForm can enable APPLY.</summary>
+    public event Action? SelectedTemplateChanged;
+
     public NetworkTemplate? SelectedTemplate =>
         _listView.SelectedItems.Count == 0 ? null : (NetworkTemplate)_listView.SelectedItems[0].Tag!;
 
@@ -142,5 +145,6 @@ public partial class TemplatePanel : UserControl
         _editButton.Enabled = template is not null;
         _duplicateButton.Enabled = template is not null;
         _deleteButton.Enabled = template is not null;
+        SelectedTemplateChanged?.Invoke();
     }
 }

@@ -79,7 +79,7 @@ public sealed class IpTestController
             return new IpTestOutcome(false, string.Join(Environment.NewLine, errors.Select(e => e.Error.ToString())));
         }
 
-        // No snapshot/rollback until M7: at least the old configuration can be found in the log.
+        // This test window takes no snapshot (APPLY does): at least the old configuration can be found in the log.
         _logger.Info(LogTags.Ui, $"IP test on '{Adapter.Alias}'. Config when the window opened: {MainController.FormatConfig(Adapter)}");
 
         Result<bool> result = await action();

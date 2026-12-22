@@ -79,6 +79,7 @@ public static class ErrorCodes
     public static class Snap
     {
         public const string NotFound = "SNAP-001";
+        public const string SaveFailed = "SNAP-002";
     }
 
     /// <summary>Ping (NetSwitch.Ping)</summary>
@@ -92,5 +93,6 @@ public static class ErrorCodes
     public static class Apply
     {
         public const string VerifyMismatch = "APPLY-001";
+        public const string AlreadyRunning = "APPLY-002";
     }
 }

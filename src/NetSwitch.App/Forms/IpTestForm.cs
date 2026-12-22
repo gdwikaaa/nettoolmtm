@@ -75,7 +75,7 @@ public partial class IpTestForm : Form
     private async Task RunAsync(string actionName, Func<Task<IpTestOutcome>> action)
     {
         DialogResult answer = MessageBox.Show(this,
-            $"{actionName} pada adapter '{_controller.Adapter.Alias}'?\n\nKoneksi bisa terputus. Rollback otomatis belum ada (M7).",
+            $"{actionName} pada adapter '{_controller.Adapter.Alias}'?\n\nKoneksi bisa terputus. Jendela uji ini tidak membuat snapshot, jadi tidak bisa di-rollback.",
             "Konfirmasi", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
         if (answer != DialogResult.OK)
         {

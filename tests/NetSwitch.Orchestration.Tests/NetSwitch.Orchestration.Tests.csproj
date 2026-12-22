@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\NetSwitch.Core\NetSwitch.Core.csproj" />
     <ProjectReference Include="..\..\src\NetSwitch.Orchestration\NetSwitch.Orchestration.csproj" />
+    <ProjectReference Include="..\..\src\NetSwitch.Validation\NetSwitch.Validation.csproj" />
   </ItemGroup>
 
 </Project>

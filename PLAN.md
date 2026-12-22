@@ -87,6 +87,7 @@ NetSwitch/
    ├─ NetSwitch.IpConfig.Tests/        # FakePowerShellRunner; tidak mengubah jaringan
    ├─ NetSwitch.Vlan.Tests/            # deteksi keyword + alur set VLAN (fake)
    ├─ NetSwitch.App.Tests/             # Controller (daftar template, editor, kembali ke DHCP)
+   ├─ NetSwitch.Snapshot.Tests/
    ├─ NetSwitch.Validation.Tests/
    ├─ NetSwitch.Templates.Tests/
    ├─ NetSwitch.Ping.Tests/
@@ -227,7 +228,7 @@ Fallback: implementasi `NetshIpConfigService` (perintah `netsh` seperti di .bat)
 
 ### M-SNAP — NetSwitch.Snapshot
 - Sebelum apply: simpan `AdapterInfo` ke `<DataDir>\snapshots\<alias>_<timestamp>.json`.
-- Rollback = buat template sementara dari snapshot lalu apply lewat Orchestrator.
+- Rollback = buat template sementara dari snapshot lalu apply lewat Orchestrator, tanpa snapshot baru (aman diulang).
 - Simpan 20 snapshot terakhir per adapter.
 
 ### M-PING — NetSwitch.Ping
@@ -310,9 +311,9 @@ Aturan UI:
 | `NET-` | IpConfig | `NET-001` gagal set IP, `NET-002` gagal set DNS, `NET-003` input tidak valid, `NET-004` adapter sedang restart/nonaktif |
 | `VLAN-`| Vlan | `VLAN-001` tidak didukung, `VLAN-002` gagal set, `VLAN-003` adapter tidak Up setelah timeout, `VLAN-004` di luar batas driver, `VLAN-005` gagal baca |
 | `TPL-` | Templates | `TPL-001` file rusak, `TPL-002` gagal simpan, `TPL-003` versi lebih baru, `TPL-004` gagal dibuka |
-| `SNAP-`| Snapshot | `SNAP-001` snapshot tidak ada |
+| `SNAP-`| Snapshot | `SNAP-001` snapshot tidak ada, `SNAP-002` gagal simpan |
 | `PING-`| Ping | `PING-001` host tidak valid |
-| `APPLY-`| Orchestration | `APPLY-001` verifikasi tidak cocok |
+| `APPLY-`| Orchestration | `APPLY-001` verifikasi tidak cocok, `APPLY-002` apply lain masih berjalan |
 
 Daftar lengkap disimpan sebagai konstanta di `NetSwitch.Core/Errors/ErrorCodes.cs` dan didokumentasikan di README modul masing-masing.
 

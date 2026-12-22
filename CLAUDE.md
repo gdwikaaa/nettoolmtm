@@ -47,6 +47,6 @@ Butuh Administrator. Perubahan jaringan hanya bisa diuji di Windows asli; di lua
 - [x] M4 IpConfig
 - [x] M5 VLAN
 - [x] M6 Templates
-- [ ] M7 Snapshot + Orchestration
+- [x] M7 Snapshot + Orchestration
 - [ ] M8 Diagnostics
 - [ ] M9 Polish + Packaging

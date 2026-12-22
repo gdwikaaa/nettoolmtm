@@ -18,12 +18,19 @@ public partial class MainForm
     private readonly Label _configLabel = new();
     private readonly Label _detailsLabel = new();
 
+    // Action bar
+    private readonly Button _applyButton = new();
+    private readonly Button _dhcpButton = new();
+    private readonly Button _rollbackButton = new();
+    private readonly Label _applyMessageLabel = new();
+
     // Log panel
     private readonly TextBox _logTextBox = new();
 
     // Status strip (bottom)
     private readonly StatusStrip _statusStrip = new();
     private readonly ToolStripStatusLabel _adminStatusLabel = new();
+    private readonly ToolStripStatusLabel _lastApplyLabel = new();
     private readonly ToolStripStatusLabel _dataDirectoryLabel = new();
 
     private void BuildLayout()
@@ -35,8 +42,8 @@ public partial class MainForm
         AutoScaleMode = AutoScaleMode.Dpi;
         Text = "NetSwitch";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(860, 600);
-        ClientSize = new Size(1080, 720);
+        MinimumSize = new Size(860, 660);
+        ClientSize = new Size(1080, 780);
 
         // ---------- adapter bar ----------
         var adapterCaption = new Label { Text = "Adapter:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 6, 0) };
@@ -85,6 +92,25 @@ public partial class MainForm
         _detailsLabel.ForeColor = SystemColors.GrayText;
         _detailsLabel.Margin = new Padding(3, 2, 3, 8);
 
+        // ---------- action bar ----------
+        _applyButton.Text = "▶ APPLY";
+        _applyButton.Font = new Font(Font, FontStyle.Bold);
+        _dhcpButton.Text = "Kembali ke DHCP";
+        _rollbackButton.Text = "Rollback";
+        var actionBar = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0) };
+        foreach (Button button in new[] { _applyButton, _dhcpButton, _rollbackButton })
+        {
+            button.AutoSize = true;
+            button.Padding = new Padding(8, 3, 8, 3);
+            actionBar.Controls.Add(button);
+        }
+
+        // Own row with a fixed height (two lines), so the window does not jump while the text changes.
+        _applyMessageLabel.Dock = DockStyle.Fill;
+        _applyMessageLabel.Margin = new Padding(3, 2, 3, 2);
+        _applyMessageLabel.AutoEllipsis = true;
+        _applyMessageLabel.Text = "Pilih template, lalu klik APPLY.";
+
         // ---------- log panel ----------
         _logTextBox.Multiline = true;
         _logTextBox.ReadOnly = true;
@@ -107,25 +133,29 @@ public partial class MainForm
             Dock = DockStyle.Fill,
             Padding = new Padding(12),
             ColumnCount = 1,
-            RowCount = 5,
+            RowCount = 7,
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 60f)); // templates
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // action bar
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38f)); // apply message
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 40f)); // log
 
         root.Controls.Add(adapterBar, column: 0, row: 0);
         root.Controls.Add(_configLabel, column: 0, row: 1);
         root.Controls.Add(_detailsLabel, column: 0, row: 2);
         root.Controls.Add(_templatePanel, column: 0, row: 3);
-        root.Controls.Add(logGroup, column: 0, row: 4);
+        root.Controls.Add(actionBar, column: 0, row: 4);
+        root.Controls.Add(_applyMessageLabel, column: 0, row: 5);
+        root.Controls.Add(logGroup, column: 0, row: 6);
 
         // ---------- status strip ----------
         _dataDirectoryLabel.Spring = true; // takes the remaining width
         _dataDirectoryLabel.TextAlign = ContentAlignment.MiddleRight;
-        _statusStrip.Items.AddRange([_adminStatusLabel, _dataDirectoryLabel]);
+        _statusStrip.Items.AddRange([_adminStatusLabel, _lastApplyLabel, _dataDirectoryLabel]);
 
         // Order matters for docking: the Fill control is added first, the bottom strip last.
         Controls.Add(root);
