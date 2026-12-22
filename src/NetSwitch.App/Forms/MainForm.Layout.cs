@@ -11,6 +11,7 @@ public partial class MainForm
     private readonly Button _refreshButton = new();
     private readonly CheckBox _showAllCheckBox = new();
     private readonly Button _pingButton = new();
+    private readonly Button _ipTestButton = new();
     private readonly Label _statusLabel = new();
 
     // Current configuration
@@ -35,7 +36,7 @@ public partial class MainForm
         Text = "NetSwitch";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(760, 480);
-        ClientSize = new Size(980, 620);
+        ClientSize = new Size(1080, 620);
 
         // ---------- adapter bar ----------
         var adapterCaption = new Label { Text = "Adapter:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 6, 0) };
@@ -57,6 +58,10 @@ public partial class MainForm
         _pingButton.AutoSize = true;
         _pingButton.Anchor = AnchorStyles.Left;
 
+        _ipTestButton.Text = "Uji IP…";
+        _ipTestButton.AutoSize = true;
+        _ipTestButton.Anchor = AnchorStyles.Left;
+
         _statusLabel.AutoSize = true;
         _statusLabel.Anchor = AnchorStyles.Left;
         _statusLabel.Margin = new Padding(12, 0, 0, 0);
@@ -69,7 +74,7 @@ public partial class MainForm
             WrapContents = false,
             Margin = new Padding(0, 0, 0, 6),
         };
-        adapterBar.Controls.AddRange([adapterCaption, _adapterComboBox, _refreshButton, _showAllCheckBox, _pingButton, _statusLabel]);
+        adapterBar.Controls.AddRange([adapterCaption, _adapterComboBox, _refreshButton, _showAllCheckBox, _pingButton, _ipTestButton, _statusLabel]);
 
         // ---------- current configuration ----------
         _configLabel.AutoSize = true;

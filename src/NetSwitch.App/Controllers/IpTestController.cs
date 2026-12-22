@@ -1,0 +1,63 @@
+using NetSwitch.Core;
+using NetSwitch.Core.Interfaces;
+using NetSwitch.Core.Logging;
+using NetSwitch.Core.Models;
+
+namespace NetSwitch.App.Controllers;
+
+/// <summary>Result of a button in the IP test window: success or not, plus the text to show.</summary>
+public sealed record IpTestOutcome(bool Ok, string Message);
+
+/// <summary>
+/// Logic behind IpTestForm (M4): validate the input, then call the IP service for one adapter.
+/// Input is carried in a NetworkTemplate, so the normal template validator can be reused.
+/// </summary>
+public sealed class IpTestController
+{
+    private readonly IIpConfigService _ipConfig;
+    private readonly ITemplateValidator _validator;
+    private readonly IAppLogger _logger;
+
+    public IpTestController(IIpConfigService ipConfig, ITemplateValidator validator, IAppLogger logger, AdapterInfo adapter)
+    {
+        _ipConfig = ipConfig;
+        _validator = validator;
+        _logger = logger;
+        Adapter = adapter;
+    }
+
+    public AdapterInfo Adapter { get; }
+
+    public Task<IpTestOutcome> SetStaticAsync(NetworkTemplate input) =>
+        RunAsync(
+            input with { DnsAuto = true }, // this button does not use the DNS fields → do not validate them
+            () => _ipConfig.SetStaticAsync(Adapter.Alias, input.IpAddress!, input.PrefixLength, input.Gateway),
+            $"IP {input.IpAddress}/{input.PrefixLength} terpasang.");
+
+    public Task<IpTestOutcome> SetDnsAsync(NetworkTemplate input) =>
+        RunAsync(
+            input with { UseDhcp = true }, // skips the IP/gateway checks
+            () => _ipConfig.SetDnsAsync(Adapter.Alias, input.Dns1, input.Dns2),
+            string.IsNullOrEmpty(input.Dns1) ? "DNS dikembalikan ke otomatis." : "DNS terpasang.");
+
+    public Task<IpTestOutcome> SetDhcpAsync() =>
+        RunAsync(
+            new NetworkTemplate { UseDhcp = true, DnsAuto = true },
+            () => _ipConfig.SetDhcpAsync(Adapter.Alias),
+            "Mode DHCP aktif. IP baru bisa butuh beberapa detik — klik Refresh di jendela utama.");
+
+    private async Task<IpTestOutcome> RunAsync(NetworkTemplate toValidate, Func<Task<Result<bool>>> action, string successMessage)
+    {
+        IReadOnlyList<ValidationError> errors = _validator.Validate(toValidate with { Name = "uji" });
+        if (errors.Count > 0)
+        {
+            return new IpTestOutcome(false, string.Join(Environment.NewLine, errors.Select(e => e.Error.ToString())));
+        }
+
+        // No snapshot/rollback until M7: at least the old configuration can be found in the log.
+        _logger.Info(LogTags.Ui, $"IP test on '{Adapter.Alias}'. Config when the window opened: {MainController.FormatConfig(Adapter)}");
+
+        Result<bool> result = await action();
+        return result.Ok ? new IpTestOutcome(true, successMessage) : new IpTestOutcome(false, result.Error!.ToString());
+    }
+}

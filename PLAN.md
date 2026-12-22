@@ -84,6 +84,7 @@ NetSwitch/
    ├─ NetSwitch.Common.Tests/          # IpHelper, FileLogger, AppPaths
    ├─ NetSwitch.Shell.Tests/           # escape + powershell.exe asli (baca saja)
    ├─ NetSwitch.Adapters.Tests/        # FakePowerShellRunner + AdapterSelector
+   ├─ NetSwitch.IpConfig.Tests/        # FakePowerShellRunner; tidak mengubah jaringan
    ├─ NetSwitch.Validation.Tests/
    ├─ NetSwitch.Templates.Tests/
    ├─ NetSwitch.Ping.Tests/
@@ -205,7 +206,7 @@ Fallback: implementasi `NetshIpConfigService` (perintah `netsh` seperti di .bat)
 
 ### M-VLAN — NetSwitch.Vlan ⚠️ paling rawan
 - VLAN tergantung **driver NIC** (Realtek/Intel tertentu), diakses sebagai Advanced Property.
-- **Keyword VLAN berbeda per driver** (terbukti: Realtek PCIe GbE driver 1168.x memakai `RegVlanid`, bukan `VlanID`). Maka **deteksi per adapter** (capability probe):
+- **Keyword VLAN berbeda per driver** (terbukti: Realtek PCIe GbE driver 1168.x dan Realtek Gaming 2.5GbE driver 10.79 memakai `RegVlanid`, bukan `VlanID`). Maka **deteksi per adapter** (capability probe):
   1. Cek keyword yang dikenal: `VlanID`, `RegVlanid` (daftar ditambah dari laporan `tools/nic-check`).
   2. Jika tidak ada: cari property (`-AllProperties`) yang keyword/DisplayName mengandung "vlan" + "id" dan bertipe angka dengan range sampai ≥ 4094. Abaikan `*PriorityVlanTag` (bukan ID).
   3. Simpan keyword yang ditemukan; set pakai `Set-NetAdapterAdvancedProperty -Name X -RegistryKeyword <keyword> -RegistryValue N`, lalu baca ulang untuk verifikasi.
@@ -304,7 +305,7 @@ Aturan UI:
 | `VAL-` | Validation | `VAL-003` gateway beda subnet |
 | `PS-`  | Shell | `PS-001` powershell.exe gagal start, `PS-002` timeout, `PS-003` cmdlet error |
 | `ADP-` | Adapters | `ADP-001` adapter tidak ditemukan |
-| `NET-` | IpConfig | `NET-001` gagal set IP, `NET-002` gagal set DNS |
+| `NET-` | IpConfig | `NET-001` gagal set IP, `NET-002` gagal set DNS, `NET-003` input tidak valid |
 | `VLAN-`| Vlan | `VLAN-001` tidak didukung, `VLAN-002` gagal set, `VLAN-003` adapter tidak Up setelah timeout |
 | `TPL-` | Templates | `TPL-001` file rusak, `TPL-002` gagal simpan |
 | `SNAP-`| Snapshot | `SNAP-001` snapshot tidak ada |

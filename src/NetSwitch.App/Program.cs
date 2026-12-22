@@ -8,8 +8,11 @@ using NetSwitch.Common.Settings;
 using NetSwitch.Core.Errors;
 using NetSwitch.Core.Interfaces;
 using NetSwitch.Core.Logging;
+using NetSwitch.Core.Models;
+using NetSwitch.IpConfig;
 using NetSwitch.Ping;
 using NetSwitch.Shell;
+using NetSwitch.Validation;
 
 namespace NetSwitch.App;
 
@@ -48,11 +51,21 @@ internal static class Program
         var settingsStore = new SettingsStore(paths.SettingsFile, logger);
         var mainController = new MainController(adapterService, settingsStore, logger);
         IPingService pingService = new PingService(logger);
+        ITemplateValidator validator = new TemplateValidator();
+        // Cmdlets first; netsh only when Windows rejects the cmdlets.
+        IIpConfigService ipConfigService = new FallbackIpConfigService(
+            new IpConfigService(powerShell, logger), new NetshIpConfigService(powerShell, logger), logger);
 
         // Local function: every Ping window gets its own controller, so several hosts can be pinged at once.
         void OpenPingWindow(string? host) => new PingForm(new PingController(pingService, logger), host).Show();
 
-        Application.Run(new MainForm(mainController, logger, isAdministrator, paths.DataDirectory, OpenPingWindow));
+        void OpenIpTestDialog(IWin32Window owner, AdapterInfo adapter)
+        {
+            using var form = new IpTestForm(new IpTestController(ipConfigService, validator, logger, adapter));
+            form.ShowDialog(owner);
+        }
+
+        Application.Run(new MainForm(mainController, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog));
 
         logger.Info(LogTags.Ui, "NetSwitch closed.");
     }

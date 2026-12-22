@@ -15,14 +15,18 @@ public partial class MainForm : Form
     private readonly MainController _controller;
     private readonly FileLogger _logger;
     private readonly Action<string?> _openPingWindow;
+    private readonly Action<IWin32Window, AdapterInfo> _openIpTestDialog;
     private bool _isFillingAdapters; // true while the combo is being refilled → ignore selection events
 
     /// <param name="openPingWindow">Opens a Ping window for a host (given by Program.cs, which owns the services).</param>
-    public MainForm(MainController controller, FileLogger logger, bool isAdministrator, string dataDirectory, Action<string?> openPingWindow)
+    /// <param name="openIpTestDialog">Shows the IP test dialog; returns when it is closed.</param>
+    public MainForm(MainController controller, FileLogger logger, bool isAdministrator, string dataDirectory,
+        Action<string?> openPingWindow, Action<IWin32Window, AdapterInfo> openIpTestDialog)
     {
         _controller = controller;
         _logger = logger;
         _openPingWindow = openPingWindow;
+        _openIpTestDialog = openIpTestDialog;
 
         BuildLayout();
 
@@ -38,9 +42,19 @@ public partial class MainForm : Form
         _showAllCheckBox.CheckedChanged += async (_, _) => await ReloadAdaptersAsync();
         _adapterComboBox.SelectedIndexChanged += (_, _) => OnAdapterSelectionChanged();
         _pingButton.Click += (_, _) => _openPingWindow(MainController.DefaultPingHost(SelectedAdapter));
+        _ipTestButton.Click += async (_, _) => await OpenIpTestAsync();
     }
 
     private AdapterInfo? SelectedAdapter => (_adapterComboBox.SelectedItem as AdapterListItem)?.Adapter;
+
+    private async Task OpenIpTestAsync()
+    {
+        if (SelectedAdapter is { } adapter)
+        {
+            _openIpTestDialog(this, adapter);
+            await ReloadAdaptersAsync(); // show the new configuration
+        }
+    }
 
     private async Task ReloadAdaptersAsync()
     {
@@ -114,6 +128,7 @@ public partial class MainForm : Form
         _adapterComboBox.Enabled = !busy;
         _refreshButton.Enabled = !busy;
         _showAllCheckBox.Enabled = !busy;
+        _ipTestButton.Enabled = !busy;
         UseWaitCursor = busy;
         if (busy)
         {

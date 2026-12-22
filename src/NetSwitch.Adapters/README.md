@@ -29,7 +29,7 @@ VLAN (`AdapterInfo.VlanId`) belum dibaca — itu tugas `NetSwitch.Vlan` (M5).
 ## Error code
 | Kode | Arti |
 |---|---|
-| `ADP-001` | Adapter tidak ditemukan (dipakai mulai M4) |
+| `ADP-001` | Adapter tidak ditemukan (dipakai `NetSwitch.IpConfig`) |
 | `ADP-002` | Output PowerShell tidak bisa dibaca sebagai JSON |
 Error dari PowerShell diteruskan apa adanya (`PS-xxx`).
 

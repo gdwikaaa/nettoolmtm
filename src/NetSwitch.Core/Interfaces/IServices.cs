@@ -15,9 +15,11 @@ public interface IAdapterService
 public interface IIpConfigService
 {
     Task<Result<bool>> SetStaticAsync(string alias, string ip, int prefixLength, string? gateway, CancellationToken ct = default);
+
+    /// <summary>Switches to DHCP, removes the static gateway and resets DNS to automatic.</summary>
     Task<Result<bool>> SetDhcpAsync(string alias, CancellationToken ct = default);
 
-    /// <summary>Both null = reset DNS to automatic.</summary>
+    /// <summary>Both null/empty = reset DNS to automatic.</summary>
     Task<Result<bool>> SetDnsAsync(string alias, string? dns1, string? dns2, CancellationToken ct = default);
 }
 

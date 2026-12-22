@@ -52,6 +52,7 @@ public static class ErrorCodes
     {
         public const string SetIpFailed = "NET-001";
         public const string SetDnsFailed = "NET-002";
+        public const string InvalidInput = "NET-003";
     }
 
     /// <summary>VLAN (NetSwitch.Vlan)</summary>
