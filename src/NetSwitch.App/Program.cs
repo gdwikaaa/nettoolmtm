@@ -1,14 +1,17 @@
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using NetSwitch.Adapters;
 using NetSwitch.App.Controllers;
 using NetSwitch.App.Forms;
 using NetSwitch.Common;
+using NetSwitch.Common.Health;
 using NetSwitch.Common.Logging;
 using NetSwitch.Common.Settings;
 using NetSwitch.Core.Errors;
 using NetSwitch.Core.Interfaces;
 using NetSwitch.Core.Logging;
 using NetSwitch.Core.Models;
+using NetSwitch.Diagnostics;
 using NetSwitch.IpConfig;
 using NetSwitch.Orchestration;
 using NetSwitch.Ping;
@@ -78,8 +81,31 @@ internal static class Program
             validator, adapterService, vlanService, ipConfigService, snapshotService, pingService, logger);
         var applyController = new ApplyController(orchestrator, snapshotService);
 
+        var environment = new AppEnvironment(
+            typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "?", RuntimeInformation.OSDescription, isAdministrator);
+        IDiagnosticsService diagnostics = new DiagnosticsService(
+            [
+                new AppHealthCheck(environment),
+                new LogHealthCheck(paths),
+                new ShellHealthCheck(powerShell),
+                new AdaptersHealthCheck(adapterService),
+                new IpConfigHealthCheck(powerShell),
+                new VlanHealthCheck(adapterService, vlanService),
+                new ValidationHealthCheck(validator),
+                new TemplatesHealthCheck(templateRepository, validator),
+                new SnapshotHealthCheck(paths.SnapshotsDirectory),
+                new PingHealthCheck(pingService),
+            ],
+            environment, () => LogTail.Read(paths.LogsDirectory), logger);
+
+        void OpenDiagnostics(IWin32Window owner)
+        {
+            using var form = new DiagnosticsForm(new DiagnosticsController(diagnostics));
+            form.ShowDialog(owner);
+        }
+
         Application.Run(new MainForm(
-            mainController, applyController, templatePanel, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog));
+            mainController, applyController, templatePanel, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog, OpenDiagnostics));
 
         logger.Info(LogTags.Ui, "NetSwitch closed.");
     }

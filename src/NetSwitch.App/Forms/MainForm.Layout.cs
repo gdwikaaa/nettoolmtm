@@ -6,6 +6,13 @@ namespace NetSwitch.App.Forms;
 /// </summary>
 public partial class MainForm
 {
+    // Menu
+    private readonly MenuStrip _menuStrip = new();
+    private readonly ToolStripMenuItem _exitMenuItem = new("Keluar");
+    private readonly ToolStripMenuItem _pingMenuItem = new("Ping…");
+    private readonly ToolStripMenuItem _diagnosticsMenuItem = new("Diagnostik…");
+    private readonly ToolStripMenuItem _openLogsMenuItem = new("Buka folder log");
+
     // Adapter bar
     private readonly ComboBox _adapterComboBox = new();
     private readonly Button _refreshButton = new();
@@ -43,7 +50,16 @@ public partial class MainForm
         Text = "NetSwitch";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(860, 660);
-        ClientSize = new Size(1080, 780);
+        ClientSize = new Size(1080, 800);
+
+        // ---------- menu ("&" = shortcut letter with Alt) ----------
+        _menuStrip.Items.AddRange(
+        [
+            new ToolStripMenuItem("&File", null, _exitMenuItem),
+            new ToolStripMenuItem("&Tools", null, _pingMenuItem),
+            new ToolStripMenuItem("&Bantuan", null, _diagnosticsMenuItem, _openLogsMenuItem),
+        ]);
+        MainMenuStrip = _menuStrip;
 
         // ---------- adapter bar ----------
         var adapterCaption = new Label { Text = "Adapter:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 6, 0) };
@@ -157,9 +173,10 @@ public partial class MainForm
         _dataDirectoryLabel.TextAlign = ContentAlignment.MiddleRight;
         _statusStrip.Items.AddRange([_adminStatusLabel, _lastApplyLabel, _dataDirectoryLabel]);
 
-        // Order matters for docking: the Fill control is added first, the bottom strip last.
+        // Order matters for docking: the Fill control is added first, the strips last.
         Controls.Add(root);
         Controls.Add(_statusStrip);
+        Controls.Add(_menuStrip);
 
         ResumeLayout(performLayout: true);
     }

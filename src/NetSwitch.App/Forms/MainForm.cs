@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using NetSwitch.App.Controllers;
 using NetSwitch.Common.Logging;
 using NetSwitch.Core;
@@ -25,8 +26,9 @@ public partial class MainForm : Form
 
     /// <param name="openPingWindow">Opens a Ping window for a host (given by Program.cs, which owns the services).</param>
     /// <param name="openIpTestDialog">Shows the IP test dialog; returns when it is closed.</param>
+    /// <param name="openDiagnostics">Shows the diagnostics dialog.</param>
     public MainForm(MainController controller, ApplyController applyController, TemplatePanel templatePanel, FileLogger logger, bool isAdministrator, string dataDirectory,
-        Action<string?> openPingWindow, Action<IWin32Window, AdapterInfo> openIpTestDialog)
+        Action<string?> openPingWindow, Action<IWin32Window, AdapterInfo> openIpTestDialog, Action<IWin32Window> openDiagnostics)
     {
         _controller = controller;
         _applyController = applyController;
@@ -54,6 +56,10 @@ public partial class MainForm : Form
         _applyButton.Click += async (_, _) => await ApplySelectedAsync();
         _dhcpButton.Click += async (_, _) => await RunApplyAsync(_applyController.ReturnToDhcpAsync);
         _rollbackButton.Click += async (_, _) => await ConfirmRollbackAsync();
+        _exitMenuItem.Click += (_, _) => Close();
+        _pingMenuItem.Click += (_, _) => _openPingWindow(MainController.DefaultPingHost(SelectedAdapter));
+        _diagnosticsMenuItem.Click += (_, _) => openDiagnostics(this);
+        _openLogsMenuItem.Click += (_, _) => Process.Start(new ProcessStartInfo(_logger.LogDirectory) { UseShellExecute = true });
         FormClosing += OnFormClosing;
         UpdateActionButtons();
     }
@@ -254,6 +260,7 @@ public partial class MainForm : Form
         _showAllCheckBox.Enabled = !busy;
         _ipTestButton.Enabled = !busy;
         _templatePanel.Enabled = !_isApplying;
+        _menuStrip.Enabled = !_isApplying;
         UpdateActionButtons();
         UseWaitCursor = busy;
         if (busy && !_isApplying)

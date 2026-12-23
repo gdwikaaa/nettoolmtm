@@ -88,6 +88,7 @@ NetSwitch/
    ├─ NetSwitch.Vlan.Tests/            # deteksi keyword + alur set VLAN (fake)
    ├─ NetSwitch.App.Tests/             # Controller (daftar template, editor, kembali ke DHCP)
    ├─ NetSwitch.Snapshot.Tests/
+   ├─ NetSwitch.Diagnostics.Tests/
    ├─ NetSwitch.Validation.Tests/
    ├─ NetSwitch.Templates.Tests/
    ├─ NetSwitch.Ping.Tests/

@@ -92,6 +92,12 @@ public interface IApplyOrchestrator
     Task<Result<ApplyReport>> RollbackAsync(string alias, IProgress<ApplyStep>? progress = null, CancellationToken ct = default);
 }
 
+/// <summary>Runs all health checks and builds the report. Never throws. (NetSwitch.Diagnostics)</summary>
+public interface IDiagnosticsService
+{
+    Task<DiagnosticsReport> RunAsync(CancellationToken ct = default);
+}
+
 /// <summary>Each module provides one; run from the Diagnostics menu.</summary>
 public interface IHealthCheck
 {
