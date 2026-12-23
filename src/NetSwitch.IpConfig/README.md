@@ -48,16 +48,14 @@ Penghapusan dilakukan di ActiveStore (sekarang) dan PersistentStore (setelah reb
 Timeout/batal/gagal start diteruskan apa adanya (`PS-xxx`).
 
 ## Batasan
-Jika gagal di tengah `SetStaticAsync` dan netsh juga gagal, adapter bisa tanpa IP. APPLY punya rollback; jendela **Uji IP/VLAN** tidak membuat snapshot:
-untuk jendela itu, konfigurasi lama tercatat di log (tag `UI`, baris "IP test on ...").
+Jika gagal di tengah `SetStaticAsync` dan netsh juga gagal, adapter bisa tanpa IP. APPLY selalu membuat snapshot lebih dulu, jadi **Rollback** bisa mengembalikannya.
 
 ## Cara test manual
-**Catat dulu konfigurasi sekarang (`ipconfig /all`). Jangan lakukan lewat remote desktop.**
-1. Buka NetSwitch → pilih adapter → **Uji IP…**
-2. IP `10.44.77.201`, prefix 24, gateway kosong → **Set IP static** → `ipconfig /all`: IP benar, tanpa gateway.
-3. IP + gateway kantor → **Set IP static**; lalu 2 DNS → **Set DNS** → ping gateway.
-4. **Kembali ke DHCP** → gateway lama hilang, DNS otomatis.
-5. Ulangi langkah 2 dengan kabel dicabut (cek log: apakah fallback netsh terpakai).
-6. Reboot setelah langkah 3 dan setelah langkah 4 → konfigurasi tetap.
+Lewat APPLY di jendela utama (tidak lewat remote desktop):
+1. Template static tanpa gateway → `ipconfig /all`: IP benar, tanpa gateway.
+2. Template static + gateway + 2 DNS → ping gateway berhasil.
+3. **Kembali ke DHCP** → gateway lama hilang, DNS otomatis.
+4. Ulangi langkah 1 dengan kabel dicabut dan VLAN yang sama (cek log: apakah fallback netsh terpakai).
+5. Reboot setelah langkah 2 dan setelah langkah 3 → konfigurasi tetap.
 
 Unit test: `tests/NetSwitch.IpConfig.Tests` (tidak pernah mengubah jaringan).

@@ -24,8 +24,6 @@
 | `Controllers/TemplateController.cs` | Muat, saring, simpan, hapus, duplikat template |
 | `Forms/TemplateEditorForm.cs` | Buat/edit template, ikon merah di isian salah |
 | `Controllers/TemplateEditorController.cs` | Ubah isian form menjadi `NetworkTemplate`, validasi, simpan |
-| `Forms/IpTestForm.cs` | Jendela "Uji IP/VLAN…" (M4/M5): set VLAN / static / DNS / DHCP manual pada adapter terpilih, dengan konfirmasi |
-| `Controllers/IpTestController.cs` | Validasi input lalu panggil `IIpConfigService` / `IVlanService` |
 | `Controllers/PingController.cs` | Start/Stop ping, statistik, teks status. Satu controller per jendela Ping |
 | `Forms/PingForm.cs` | Host, jumlah / terus-menerus, timeout, tabel hasil (maks 1000 baris), statistik |
 
@@ -35,6 +33,6 @@
 | `APP-001` | Aplikasi tidak berjalan sebagai Administrator |
 
 ## Cara test manual
-1. Double-click `NetSwitch.exe` → UAC muncul → Yes → jendela menampilkan "Administrator: Ya ✓" dan "Folder data: …".
+1. Double-click `NetSwitch.exe` → UAC muncul → Yes → status bar menampilkan "Administrator ✓" dan "Data: …".
 2. Buka `data\logs\<hari ini>.log` → ada baris `[UI] NetSwitch … started` dan `[UI] NetSwitch closed.` setelah jendela ditutup.
 3. Error tak terduga di UI → muncul pesan berisi path log, detail tercatat dengan level `ERROR`.

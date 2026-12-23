@@ -9,3 +9,6 @@ TestResults/
 # NetSwitch runtime data (portable data folder) and NIC reports (contain MAC / computer name)
 data/
 tools/nic-check/NIC-Report_*.txt
+
+# Copied diagnostics reports (contain IP addresses)
+/diagnostic*.txt

@@ -10,7 +10,6 @@ using NetSwitch.Common.Settings;
 using NetSwitch.Core.Errors;
 using NetSwitch.Core.Interfaces;
 using NetSwitch.Core.Logging;
-using NetSwitch.Core.Models;
 using NetSwitch.Diagnostics;
 using NetSwitch.IpConfig;
 using NetSwitch.Orchestration;
@@ -67,12 +66,6 @@ internal static class Program
         // Local function: every Ping window gets its own controller, so several hosts can be pinged at once.
         void OpenPingWindow(string? host) => new PingForm(new PingController(pingService, logger), host).Show();
 
-        void OpenIpTestDialog(IWin32Window owner, AdapterInfo adapter)
-        {
-            using var form = new IpTestForm(new IpTestController(ipConfigService, vlanService, validator, logger, adapter));
-            form.ShowDialog(owner);
-        }
-
         ITemplateRepository templateRepository = new TemplateRepository(paths.TemplatesFile, logger);
         var templatePanel = new TemplatePanel(new TemplateController(templateRepository, validator, logger));
 
@@ -105,7 +98,7 @@ internal static class Program
         }
 
         Application.Run(new MainForm(
-            mainController, applyController, templatePanel, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenIpTestDialog, OpenDiagnostics));
+            mainController, applyController, templatePanel, logger, isAdministrator, paths.DataDirectory, OpenPingWindow, OpenDiagnostics));
 
         logger.Info(LogTags.Ui, "NetSwitch closed.");
     }

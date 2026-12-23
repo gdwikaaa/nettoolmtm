@@ -35,7 +35,7 @@ Tool desktop Windows (**C# .NET 8, WinForms**) untuk apply template jaringan (IP
 dotnet build
 dotnet test
 dotnet run --project src/NetSwitch.App
-dotnet publish src/NetSwitch.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+dotnet publish src/NetSwitch.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
 ```
 Butuh Administrator. Perubahan jaringan hanya bisa diuji di Windows asli; di luar Windows cukup build + unit test (pakai fake service).
 
@@ -49,4 +49,4 @@ Butuh Administrator. Perubahan jaringan hanya bisa diuji di Windows asli; di lua
 - [x] M6 Templates
 - [x] M7 Snapshot + Orchestration
 - [x] M8 Diagnostics
-- [ ] M9 Polish + Packaging
+- [x] M9 Polish + Packaging

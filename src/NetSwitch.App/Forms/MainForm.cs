@@ -19,25 +19,24 @@ public partial class MainForm : Form
     private readonly TemplatePanel _templatePanel;
     private readonly FileLogger _logger;
     private readonly Action<string?> _openPingWindow;
-    private readonly Action<IWin32Window, AdapterInfo> _openIpTestDialog;
     private bool _isBusy;
     private bool _isApplying;
     private bool _isFillingAdapters; // true while the combo is being refilled → ignore selection events
 
     /// <param name="openPingWindow">Opens a Ping window for a host (given by Program.cs, which owns the services).</param>
-    /// <param name="openIpTestDialog">Shows the IP test dialog; returns when it is closed.</param>
     /// <param name="openDiagnostics">Shows the diagnostics dialog.</param>
     public MainForm(MainController controller, ApplyController applyController, TemplatePanel templatePanel, FileLogger logger, bool isAdministrator, string dataDirectory,
-        Action<string?> openPingWindow, Action<IWin32Window, AdapterInfo> openIpTestDialog, Action<IWin32Window> openDiagnostics)
+        Action<string?> openPingWindow, Action<IWin32Window> openDiagnostics)
     {
         _controller = controller;
         _applyController = applyController;
         _templatePanel = templatePanel;
         _logger = logger;
         _openPingWindow = openPingWindow;
-        _openIpTestDialog = openIpTestDialog;
 
         BuildLayout();
+        Text = $"NetSwitch {Application.ProductVersion}";
+        Icon = LoadIcon();
 
         _adminStatusLabel.Text = isAdministrator ? "Administrator ✓" : "Bukan Administrator ✗ — jalankan ulang sebagai Administrator";
         _dataDirectoryLabel.Text = $"Data: {dataDirectory}";
@@ -51,7 +50,6 @@ public partial class MainForm : Form
         _showAllCheckBox.CheckedChanged += async (_, _) => await ReloadAdaptersAsync();
         _adapterComboBox.SelectedIndexChanged += async (_, _) => await OnAdapterSelectionChangedAsync();
         _pingButton.Click += (_, _) => _openPingWindow(MainController.DefaultPingHost(SelectedAdapter));
-        _ipTestButton.Click += async (_, _) => await OpenIpTestAsync();
         _templatePanel.SelectedTemplateChanged += UpdateActionButtons;
         _applyButton.Click += async (_, _) => await ApplySelectedAsync();
         _dhcpButton.Click += async (_, _) => await RunApplyAsync(_applyController.ReturnToDhcpAsync);
@@ -62,6 +60,13 @@ public partial class MainForm : Form
         _openLogsMenuItem.Click += (_, _) => Process.Start(new ProcessStartInfo(_logger.LogDirectory) { UseShellExecute = true });
         FormClosing += OnFormClosing;
         UpdateActionButtons();
+    }
+
+    /// <summary>The icon is stored inside the exe (EmbeddedResource), with a sharp image for every size.</summary>
+    private static Icon LoadIcon()
+    {
+        using Stream stream = typeof(MainForm).Assembly.GetManifestResourceStream("NetSwitch.ico")!;
+        return new Icon(stream);
     }
 
     private AdapterInfo? SelectedAdapter => (_adapterComboBox.SelectedItem as AdapterListItem)?.Adapter;
@@ -160,15 +165,6 @@ public partial class MainForm : Form
 
     // ---------- adapters ----------
 
-    private async Task OpenIpTestAsync()
-    {
-        if (SelectedAdapter is { } adapter)
-        {
-            _openIpTestDialog(this, adapter);
-            await ReloadAdaptersAsync(); // show the new configuration
-        }
-    }
-
     private async Task ReloadAdaptersAsync()
     {
         SetBusy(true);
@@ -258,7 +254,6 @@ public partial class MainForm : Form
         _adapterComboBox.Enabled = !busy;
         _refreshButton.Enabled = !busy;
         _showAllCheckBox.Enabled = !busy;
-        _ipTestButton.Enabled = !busy;
         _templatePanel.Enabled = !_isApplying;
         _menuStrip.Enabled = !_isApplying;
         UpdateActionButtons();

@@ -55,12 +55,11 @@ NIC baru: jalankan `tools/nic-check`. Jika deteksi gagal, tambahkan keyword di `
 | `ADP-001` | Adapter tidak ada |
 
 ## Cara test manual
-**Catat dulu VLAN dan IP sekarang. Jangan lakukan lewat remote desktop.**
-1. Buka NetSwitch → baris detail menampilkan `VLAN ✓ <nilai> (<keyword>)`.
-2. **Uji IP/VLAN…** → VLAN 0 → 69 → 1069 → 0 dengan **Set VLAN**. Cek di Device Manager → adapter → Advanced → VLAN ID.
-3. Set nilai yang sama → langsung selesai, log berisi "skipped".
-4. Cabut kabel lalu Set VLAN → `VLAN-003` setelah ± 15 detik.
-5. VLAN 69 → **Kembali ke DHCP** → VLAN menjadi 0 dan DHCP aktif.
-6. Kembalikan ke nilai semula.
+Lewat APPLY di jendela utama (tidak lewat remote desktop):
+1. Baris detail menampilkan `VLAN ✓ <nilai> (<keyword>)`.
+2. Apply template dengan VLAN 0 → 69 → 1069 → 0. Cek di Device Manager → adapter → Advanced → VLAN ID.
+3. Apply template yang sama dua kali → langkah VLAN "dilewati", adapter tidak restart.
+4. Cabut kabel, apply VLAN lain → `VLAN-003` setelah ± 15 detik.
+5. **Kembali ke DHCP** → VLAN menjadi 0.
 
 Unit test: `tests/NetSwitch.Vlan.Tests` (tidak pernah mengubah adapter).

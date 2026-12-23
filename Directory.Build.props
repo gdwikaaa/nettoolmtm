@@ -1,0 +1,6 @@
+<Project>
+  <!-- Applies to every project. Release: put debug info inside the DLL/exe, so publish gives one file without .pdb files. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+</Project>

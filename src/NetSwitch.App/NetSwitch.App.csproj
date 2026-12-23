@@ -10,7 +10,10 @@
     <!-- Output file is NetSwitch.exe -->
     <AssemblyName>NetSwitch</AssemblyName>
     <RootNamespace>NetSwitch.App</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
+    <!-- Do not add the git commit hash to the version text -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>NetSwitch.ico</ApplicationIcon>
 
     <!-- Asks Windows for Administrator (UAC) on start -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -18,6 +21,16 @@
     <!-- Sharp UI on every laptop screen / scaling setting -->
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
+
+  <!-- Only for "dotnet publish ... -p:PublishSingleFile=true": really ONE file, also the native Windows Forms DLLs -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="NetSwitch.ico" LogicalName="NetSwitch.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\NetSwitch.Core\NetSwitch.Core.csproj" />
